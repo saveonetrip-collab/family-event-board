@@ -10,7 +10,7 @@
 header{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:20px 16px 14px;text-align:center}
 header h1{margin:0;font-size:26px;letter-spacing:2px}header p{margin:4px 0 0;color:#fecaca;font-size:14px}
 nav{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--line);display:flex;overflow-x:auto;z-index:10}
-nav button{flex:1;min-width:76px;padding:13px 4px;border:0;background:none;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer}
+nav button{flex:1 1 0;min-width:0;padding:13px 1px;border:0;background:none;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 nav button.on{color:var(--red);border-bottom:3px solid var(--red)}
 main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
@@ -108,7 +108,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 
 <section id="tab-vote" class="hidden">
- <div class="card"><h2>🗳️ 獎懲方案投票</h2><p><small class="note">點選方案投票，可改票。票數存在這台裝置。</small></p><div id="votes"></div></div>
+ <div class="card"><h2>🗳️ 獎懲方案投票</h2><p><small class="note">點選方案投票，可改票，再點一次同一方案可取消。票數存在這台裝置。</small></p><div id="votes"></div></div>
 </section>
 
 <section id="tab-history" class="hidden">
@@ -139,7 +139,7 @@ function seed(){
    ...played.map(x=>({id:nid(),name:x,played:true,tag:"",link:""})),
    ...unplayed.map(x=>({id:nid(),name:x,played:false,tag:"",link:""}))
   ],
-  votes:{A:0,B:0,C:0},myVote:""
+  votes:{A:0,B:0,C:0},myVote:"",who:"徐宇萱"
  };
 }
 let S;
@@ -174,7 +174,8 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 // 人員下拉
 $("who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 $("newOwner").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
-$("who").onchange=renderMine;
+if(S.who&&PEOPLE.includes(S.who))$("who").value=S.who;
+$("who").onchange=()=>{S.who=$("who").value;save();renderMine();};
 
 function taskRow(t){
  return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
@@ -230,7 +231,7 @@ function renderVotes(){
   return `<button class="vote ${S.myVote===k?"sel":""}" onclick="vote('${k}')"><b>${VOTE_OPTS[k][0]}</b>　${S.votes[k]} 票（${pct}%）<div class="sub" style="color:var(--muted);font-size:14px">${VOTE_OPTS[k][1]}</div><div class="bar"><i style="width:${pct}%"></i></div></button>`;}).join("");
 }
 function vote(k){
- if(S.myVote===k)return;
+ if(S.myVote===k){if(S.votes[k]>0)S.votes[k]--;S.myVote="";save();renderVotes();return;}
  if(S.myVote&&S.votes[S.myVote]>0)S.votes[S.myVote]--;
  S.votes[k]++;S.myVote=k;save();renderVotes();
 }
