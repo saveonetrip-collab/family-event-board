@@ -71,6 +71,10 @@ select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;bord
 #bigScore h2{font-size:34px;margin:6px 0 18px}
 #bigScore .bRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:16px 20px;margin:12px auto;max-width:720px;font-size:30px;font-weight:800}
 #bigScore .bRow .bp{font-size:52px;color:#fde68a}
+#confirmBox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
+#confirmBox .box{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#confirmBox p{font-size:17px;margin:4px 0 18px;line-height:1.6}
+#confirmBox .btnRow .btn{min-width:110px}
 #bigScore button{margin-top:18px;padding:14px 34px;font-size:18px;border-radius:12px;border:0;background:#fff;color:#991b1b;font-weight:800;cursor:pointer}
 </style>
 </head>
@@ -171,6 +175,7 @@ select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;bord
 </section>
 </main>
 <footer>家庭活動籌備板・小豬維護 🐷</footer>
+<div id="confirmBox" class="hidden"><div class="box"><p id="confirmMsg"></p><div class="btnRow"><button class="btn ghost" onclick="closeConfirm(false)">取消</button><button class="btn" onclick="closeConfirm(true)">確定</button></div></div></div>
 <div id="bigScore" class="hidden"><h2>🏆 目前比分</h2><div id="bigRows"></div><button onclick="closeBigScore()">關閉大字模式</button></div>
 
 <script>
@@ -296,6 +301,9 @@ const MINES=["子瑩懷孕中：食物全熟、不生食不半熟蛋、避開酒
 const VOTE_OPTS={A:["方案 A 小資搞笑組","預算 NT$500–800：禮券＋小零食；懲罰吃超酸糖果"],B:["方案 B 年味實用組","預算 NT$1,000–2,000：米／水果禮盒＋小紅包；懲罰戴搞笑眼鏡拍全家福"],C:["方案 C 浮誇派對組","預算 NT$2,500+：刮刮樂＋獎盃大支票；懲罰芥末餅乾＋拜年短片"]};
 
 const $=id=>document.getElementById(id);
+let confirmCb=null;
+function askConfirm(msg,cb){$("confirmMsg").textContent=msg;confirmCb=cb;$("confirmBox").classList.remove("hidden")}
+function closeConfirm(ok){$("confirmBox").classList.add("hidden");const cb=confirmCb;confirmCb=null;if(ok&&cb)cb()}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // 倒數
@@ -335,7 +343,7 @@ function renderMine(){
  $("mytodos").innerHTML=list.length?list.map(taskRow).join(""):"<small class='note'>這位目前沒有待辦 🎉</small>";
 }
 function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();renderTasks()}}
-function delTask(id){if(confirm("刪除這個項目？")){S.tasks=S.tasks.filter(x=>x.id!==id);save();renderTasks()}}
+function delTask(id){askConfirm("刪除這個項目？",()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save();renderTasks()})}
 function addTask(){
  const title=$("newTitle").value.trim();if(!title){alert("先輸入項目名稱");return}
  S.tasks.push({id:nid(),type:$("newType").value,title,owner:$("newOwner").value,note:$("newNote").value.trim(),done:false});
@@ -357,7 +365,7 @@ function renderIdeas(){
  <span class="tag ${i.played?"played":""}">${i.played?"玩過":"未玩"}</span>${i.tag?`<span class="tag">${esc(i.tag)}</span>`:""}</div>
  <button class="del" onclick="delIdea('${i.id}')" aria-label="刪除">✕</button></div>`).join("")||"<small class='note'>沒有符合的點子</small>";
 }
-function delIdea(id){if(confirm("刪除這個點子？")){S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()}}
+function delIdea(id){askConfirm("刪除這個點子？",()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()})}
 function quickIdea(){
  const name=$("ideaName").value.trim();if(!name){alert("先輸入遊戲名稱");return}
  S.ideas.unshift({id:nid(),name,played:false,tag:$("ideaTag").value,link:$("ideaLink").value.trim()});
@@ -430,7 +438,7 @@ function addPlayer(){
 }
 function delPlayer(id){
  const pl=S.game.players.find(x=>x.id===id);if(!pl)return;
- if(confirm("把「"+pl.name+"」移出參賽名單？")){S.game.players=S.game.players.filter(x=>x.id!==id);save();renderGame()}
+ askConfirm("把「"+pl.name+"」移出參賽名單？",()=>{S.game.players=S.game.players.filter(x=>x.id!==id);save();renderGame()});
 }
 function addTeam(){
  const n=S.game.teams.length;
@@ -441,18 +449,18 @@ function renameTeam(id,name){const t=S.game.teams.find(x=>x.id===id);if(t&&name.
 function delTeam(id){
  const t=S.game.teams.find(x=>x.id===id);if(!t)return;
  if(S.game.teams.length<=2){alert("至少留兩隊");return}
- if(confirm("刪除「"+t.name+"」？隊員會回到未分組。")){
+ askConfirm("刪除「"+t.name+"」？隊員會回到未分組。",()=>{
   S.game.players.forEach(x=>{if(x.team===id)x.team=""});
   S.game.teams=S.game.teams.filter(x=>x.id!==id);
   save();renderGame();
- }
+ });
 }
 function randomTeams(){
  const g=S.game;
  if(g.teams.length<2){alert("至少要兩隊");return}
  const pool=g.players.filter(x=>!x.locked&&x.kind!=="觀眾");
  if(!pool.length){alert("沒有可以分組的人（都被鎖定或觀眾）");return}
- if(!confirm("隨機分組？鎖定的人不動，觀眾不參加，其他人重新洗牌。"))return;
+ askConfirm("隨機分組？鎖定的人不動，觀眾不參加，其他人重新洗牌。",()=>{
  const pri={"長輩":0,"孕婦":0,"小孩":1,"大人":2,"朋友":2};
  const shuffled=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  shuffled.sort((a,b)=>(pri[a.kind]??2)-(pri[b.kind]??2));
@@ -462,11 +470,13 @@ function randomTeams(){
   pl.team=target.id;counts[target.id]++;
  });
  save();renderGame();
+ });
 }
 function resetGrouping(){
- if(!confirm("重置分組？所有人回到未分組（鎖定也會解除）。"))return;
+ askConfirm("重置分組？所有人回到未分組（鎖定也會解除）。",()=>{
  S.game.players.forEach(x=>{x.team="";x.locked=false});
  save();renderGame();
+ });
 }
 function scoreVal(stage,team){return (S.game.scores[stage]&&S.game.scores[stage][team])||0}
 function teamTotal(team){return GAME_STAGES.reduce((sum,_,i)=>sum+scoreVal(i,team),0)}
@@ -492,9 +502,10 @@ function undoScore(){
  save();renderScores();
 }
 function resetScores(){
- if(!confirm("清空所有分數重新開始？"))return;
+ askConfirm("清空所有分數重新開始？",()=>{
  S.game.scores={};S.game.history=[];
  save();renderScores();
+ });
 }
 function openBigScore(){
  const rank=rankingList();
