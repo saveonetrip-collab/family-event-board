@@ -99,13 +99,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <input type="text" id="newNote" placeholder="備註（放哪／期限，可留空）">
   <button class="btn" onclick="addTask()">新增</button>
  </div>
- <div class="card"><h2>👨‍👩‍👧 家人名單</h2>
-  <p><small class="note">名單會同步給大家，負責人選單、我的待辦都從這裡出。朋友臨時來玩也可以加進來。</small></p>
-  <div id="people"></div>
-  <input type="text" id="newPerson" placeholder="新增人員名字（家人／朋友）">
-  <select id="newPersonKind"><option>家人</option><option>朋友</option><option>臨時來賓</option><option>活動組</option></select>
-  <button class="btn gold" onclick="addPerson()">加入名單</button>
- </div>
 </section>
 
 <section id="tab-ideas" class="hidden">
@@ -127,9 +120,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 
 <script>
 const PEOPLE=["徐宇萱","Hitomi","吳雨柔","徐宇治","Kikori Wu"];
-const SEED_PEOPLE=[...PEOPLE.map((n,i)=>({id:"p"+(i+1),name:n,kind:"活動組"})),{id:"p6",name:"子瑩",kind:"家人"},{id:"p7",name:"松英",kind:"家人"},{id:"p8",name:"阿嬤",kind:"家人"},{id:"p9",name:"爸爸",kind:"家人"}];
-function ensurePeople(){if(!Array.isArray(S.people)||!S.people.length){S.people=JSON.parse(JSON.stringify(SEED_PEOPLE));return true}return false}
-function peopleNames(){return (S.people||[]).map(x=>x.name)}
 const KEY="family-event-board-v1";
 let idc=1; const nid=()=>"i"+(Date.now())+(idc++);
 function seed(){
@@ -150,7 +140,6 @@ function seed(){
    ...played.map(x=>({id:nid(),name:x,played:true,tag:"",link:""})),
    ...unplayed.map(x=>({id:nid(),name:x,played:false,tag:"",link:""}))
   ],
-  people:JSON.parse(JSON.stringify(SEED_PEOPLE)),
   votes:{A:0,B:0,C:0},myVote:"",who:"徐宇萱"
  };
 }
@@ -160,7 +149,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 const PREF_KEY=KEY+"-prefs";
 let prefs={who:S.who||"徐宇萱",myVote:S.myVote||""};
 try{const p=JSON.parse(localStorage.getItem(PREF_KEY));if(p&&typeof p==="object")prefs={who:p.who||prefs.who,myVote:p.myVote||""}}catch(e){}
-S.who=prefs.who;S.myVote=prefs.myVote;ensurePeople();
+S.who=prefs.who;S.myVote=prefs.myVote;
 function savePrefs(){prefs={who:S.who,myVote:S.myVote};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
 // 雲端同步（GitHub Pages 網站 + Cloudflare Worker + D1）
 // 部署 Worker 後把這行換成你的 Worker 網址（例如 https://family-event-board-api.你的帳號.workers.dev），不要加結尾斜線
@@ -191,7 +180,6 @@ async function pushState(){
 function applyRemote(remote,updatedAt){
  const who=S.who,myVote=S.myVote;
  S=Object.assign(seed(),remote);S.who=who;S.myVote=myVote;
- const seededPeople=ensurePeople();
  if(!S.votes)S.votes={A:0,B:0,C:0};
  serverUpdatedAt=updatedAt||serverUpdatedAt;
  lastSyncedJSON=JSON.stringify(cloudState());dirty=false;
@@ -199,7 +187,6 @@ function applyRemote(remote,updatedAt){
  const whoEl=document.getElementById("who");
  if(whoEl&&PEOPLE.includes(S.who))whoEl.value=S.who;
  renderAll();setSyncStatus("✅ 已同步");
- if(seededPeople)save(); // 雲端還沒有名單時，把種子名單推上去
 }
 function isEditing(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 async function pullState(first){
@@ -252,45 +239,21 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  ["home","flow","tasks","ideas","vote","history"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
 
-// 人員下拉（吃雲端名單，新增人員後自動更新）
-function refreshPeopleSelects(){
- const names=peopleNames();
- const whoVal=$("who").value||S.who, ownerVal=$("newOwner").value;
- $("who").innerHTML=names.map(p=>`<option>${esc(p)}</option>`).join("");
- $("newOwner").innerHTML=names.map(p=>`<option>${esc(p)}</option>`).join("");
- if(names.includes(whoVal))$("who").value=whoVal;
- if(names.includes(ownerVal))$("newOwner").value=ownerVal;
-}
+// 人員下拉
+$("who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
+$("newOwner").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
+if(S.who&&PEOPLE.includes(S.who))$("who").value=S.who;
 $("who").onchange=()=>{S.who=$("who").value;savePrefs();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderMine();};
 
 function ownerSelect(t){
- const names=peopleNames();
- const opts=[["","待認領"],...names.map(p=>[p,p])];
- if(t.owner&&!names.includes(t.owner))opts.push([t.owner,t.owner]);
+ const opts=[["","待認領"],...PEOPLE.map(p=>[p,p])];
+ if(t.owner&&!PEOPLE.includes(t.owner))opts.push([t.owner,t.owner]);
  return `<select class="ownerSel" aria-label="負責人" title="點一下換負責人" onchange="changeOwner('${t.id}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(t.owner||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
 }
 function taskRow(t){
  return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
  <div class="t">${esc(t.title)}${ownerSelect(t)}${t.note?`<div class="sub">${esc(t.note)}</div>`:""}</div>
  <button class="del" onclick="delTask('${t.id}')" aria-label="刪除">✕</button></div>`;
-}
-function renderPeople(){
- const kindOrder={"活動組":0,"家人":1,"朋友":2,"臨時來賓":3};
- const list=[...(S.people||[])].sort((a,b)=>(kindOrder[a.kind]??9)-(kindOrder[b.kind]??9));
- $("people").innerHTML=list.map(x=>`<div class="row"><div class="t">${esc(x.name)}<span class="tag">${esc(x.kind||"家人")}</span></div><button class="del" onclick="delPerson('${x.id}')" aria-label="刪除人員">✕</button></div>`).join("")||"<small class='note'>名單是空的</small>";
- refreshPeopleSelects();
-}
-function addPerson(){
- const name=$("newPerson").value.trim();if(!name){alert("先輸入名字");return}
- if(peopleNames().includes(name)){alert("名單裡已經有「"+name+"」了");return}
- S.people.push({id:nid(),name,kind:$("newPersonKind").value});
- $("newPerson").value="";save();renderPeople();renderTasks();alert("已加入名單 ✅");
-}
-function delPerson(id){
- const x=(S.people||[]).find(p=>p.id===id);if(!x)return;
- const owned=S.tasks.filter(t=>t.owner===x.name).length;
- const msg=owned?("「"+x.name+"」目前負責 "+owned+" 個項目，刪除後那些項目會保留名字但不在名單裡。確定刪除？"):("刪除「"+x.name+"」？");
- if(confirm(msg)){S.people=S.people.filter(p=>p.id!==id);save();renderPeople();renderTasks()}
 }
 function changeOwner(id,owner){const t=S.tasks.find(x=>x.id===id);if(t&&t.owner!==owner){t.owner=owner;save();renderTasks()}}
 function renderTasks(){
@@ -364,10 +327,10 @@ function exportJSON(){
 }
 function importJSON(input){
  const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensurePeople();save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
  input.value="";
 }
-function renderAll(){ensurePeople();renderPeople();renderTasks();renderIdeas();renderVotes()}
+function renderAll(){renderTasks();renderIdeas();renderVotes()}
 renderAll();
 initSync();
 </script>
