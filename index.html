@@ -54,6 +54,7 @@ details .det p{margin:5px 0}
 .teamBox input[type=text]{flex:1;padding:7px 9px;margin:0;font-weight:800;font-size:16px}
 .prow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #f5f5f4;font-size:15px}
 .prow:last-child{border-bottom:0}.prow .pn{flex:1;min-width:0}
+select.kindSel{width:auto;max-width:76px;padding:3px 18px 3px 7px;margin:0 0 0 6px;border:1px solid var(--line);border-radius:999px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:700;cursor:pointer}
 select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;border:1px solid var(--line);border-radius:999px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;cursor:pointer}
 .lockBtn{background:none;border:0;font-size:16px;cursor:pointer;padding:2px 4px;opacity:.35}
 .lockBtn.on{opacity:1}
@@ -131,7 +132,7 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
    <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「最後一關，選邊站！我唸題目，選左邊站左邊、選右邊站右邊，跟多數人同邊的得分。」</p><p>🎲 玩法：主持唸二選一題目（例：過年吃火鍋還是烤肉），全員選邊，少數邊淘汰或扣分。</p><p>🏆 計分：活到最後的隊伍成員每人 1 分。</p><p>👵 調整：走不動的舉手選邊就好，不用真的移動。</p></div></details></div></div>
  </div>
  <div class="card"><h2>👥 分組（當天模式）</h2>
-  <p><small class="note">點名字旁的選單換隊；🔒 已分好隊又鎖定的人，隨機分組時不動（想固定阿嬤、子瑩在哪隊，先把他們選進那隊再鎖）。還沒分組就鎖的人，隨機時會被分進隊。觀眾不參加。隊伍名稱隨當天狀況改就好。</small></p>
+  <p><small class="note">點名字旁的選單換隊；🔒 已分好隊又鎖定的人，隨機分組時不動（想固定阿嬤、子瑩在哪隊，先把他們選進那隊再鎖）。還沒分組就鎖的人，隨機時會被分進隊。觀眾不參加。名字旁身分可改，選「觀眾」就不進分組（阿嬤、子瑩累了可切觀眾）。隊伍名稱隨當天狀況改就好。</small></p>
   <div class="btnRow">
    <button class="btn gold" onclick="randomTeams()">🎲 隨機分組</button>
    <button class="btn ghost" onclick="addTeam()">＋ 新增隊伍</button>
@@ -428,7 +429,8 @@ const GAME_STAGES=["關卡 1 棒打偷杯仔","關卡 2 繩夾乒乓球","關卡
 function teamName(id){const t=S.game.teams.find(x=>x.id===id);return t?t.name:"未分組"}
 function playerRow(pl){
  const opts=[["","未分組"],...S.game.teams.map(t=>[t.id,t.name])];
- return `<div class="prow"><div class="pn">${esc(pl.name)}<span class="tag">${esc(pl.kind)}</span></div>
+ const kinds=["大人","長輩","小孩","孕婦","朋友","觀眾"];
+ return `<div class="prow"><div class="pn">${esc(pl.name)}<select class="kindSel" aria-label="身分" title="改身分（觀眾不參加分組）" onchange="changeKind('${pl.id}',this.value)">${kinds.map(k=>`<option ${k===pl.kind?"selected":""}>${k}</option>`).join("")}</select></div>
  <select class="teamSel" aria-label="隊伍" onchange="assignTeam('${pl.id}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(pl.team||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select>
  <button class="lockBtn ${pl.locked?"on":""}" title="鎖定（隨機分組不動）" onclick="toggleLock('${pl.id}')">${pl.locked?"🔒":"🔓"}</button>
  <button class="del" onclick="delPlayer('${pl.id}')" aria-label="刪除參賽者">✕</button></div>`;
@@ -450,6 +452,13 @@ function renderGame(){
  $("unassignedBox").open=unassignedOpen;
  $("unassigned").innerHTML=un.length?un.map(playerRow).join(""):"<small class='note'>全部都分好隊了 🎉</small>";
  renderScores();
+}
+function changeKind(id,kind){
+ const pl=S.game.players.find(x=>x.id===id);if(!pl)return;
+ pl.kind=kind;
+ if(kind==="觀眾"){pl.team="";pl.locked=false;toast(pl.name+" 改成觀眾，不參加分組 👀")}
+ else toast(pl.name+" 身分改為"+kind);
+ save();renderGame();
 }
 function assignTeam(id,team){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.team=team;save();renderGame()}}
 function toggleLock(id){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.locked=!pl.locked;save();renderGame()}}
