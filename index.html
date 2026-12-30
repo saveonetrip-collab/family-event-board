@@ -76,6 +76,9 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
 #bigScore h2{font-size:34px;margin:6px 0 18px}
 #bigScore .bRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:16px 20px;margin:12px auto;max-width:720px;font-size:30px;font-weight:800}
 #bigScore .bRow .bp{font-size:52px;color:#fde68a}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#292524;color:#fff;padding:12px 20px;border-radius:999px;font-size:16px;font-weight:700;z-index:130;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.del{font-size:18px;padding:8px 10px;min-width:40px;min-height:40px}
 #confirmBox.hidden{display:none}
 #confirmBox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
 #confirmBox .box{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -117,31 +120,6 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
 </section>
 
 <section id="tab-flow" class="hidden">
- <div class="card"><h2>👥 分組（當天模式）</h2>
-  <p><small class="note">點名字旁的選單換隊；🔒 鎖定的人隨機分組時不動（阿嬤、子瑩先鎖好再洗牌）。觀眾不參加隨機分組。改完自動同步，約定一位計分員操作就好。</small></p>
-  <div class="btnRow">
-   <button class="btn gold" onclick="randomTeams()">🎲 隨機分組</button>
-   <button class="btn ghost" onclick="addTeam()">＋ 新增隊伍</button>
-   <button class="btn ghost" onclick="resetGrouping()">重置分組</button>
-  </div>
-  <div id="teams" class="teamGrid"></div>
-  <details class="fold" id="unassignedBox" ontoggle="unassignedOpen=this.open">
-   <summary id="unassignedSummary">未分組</summary>
-   <div id="unassigned"></div>
-  </details>
-  <input type="text" id="newPlayer" placeholder="新增參賽者名字（朋友臨時來也可以）">
-  <select id="newPlayerKind"><option>大人</option><option>朋友</option><option>長輩</option><option>小孩</option><option>孕婦</option><option>觀眾</option></select>
-  <button class="btn" onclick="addPlayer()">加入參賽名單</button>
- </div>
- <div class="card"><h2>🏆 計分板</h2>
-  <div id="ranking"></div>
-  <div id="scores"></div>
-  <div class="btnRow">
-   <button class="btn ghost" onclick="undoScore()">↩️ 復原上一步</button>
-   <button class="btn gold" onclick="openBigScore()">🔠 大字模式（接電視）</button>
-   <button class="btn ghost" onclick="resetScores()">清空分數</button>
-  </div>
- </div>
  <div class="card"><h2>🎮 當天流程表（90 分鐘）</h2><div id="stages"></div>
  <small class="note">五關規則為草案，待與原影片核對。吸管吹翻杯需先試玩。</small></div>
  <div class="card"><h2>🆘 備用關卡</h2>
@@ -152,12 +130,38 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
   <div class="row"><div class="t"><b>終極二選一</b><div class="sub">家庭專屬梗共鳴最高。道具漏帶時救場壓軸。</div>
    <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「最後一關，選邊站！我唸題目，選左邊站左邊、選右邊站右邊，跟多數人同邊的得分。」</p><p>🎲 玩法：主持唸二選一題目（例：過年吃火鍋還是烤肉），全員選邊，少數邊淘汰或扣分。</p><p>🏆 計分：活到最後的隊伍成員每人 1 分。</p><p>👵 調整：走不動的舉手選邊就好，不用真的移動。</p></div></details></div></div>
  </div>
+ <div class="card"><h2>👥 分組（當天模式）</h2>
+  <p><small class="note">點名字旁的選單換隊；🔒 已分好隊又鎖定的人，隨機分組時不動（想固定阿嬤、子瑩在哪隊，先把他們選進那隊再鎖）。還沒分組就鎖的人，隨機時會被分進隊。觀眾不參加。隊伍名稱隨當天狀況改就好。</small></p>
+  <div class="btnRow">
+   <button class="btn gold" onclick="randomTeams()">🎲 隨機分組</button>
+   <button class="btn ghost" onclick="addTeam()">＋ 新增隊伍</button>
+   <button class="btn ghost" onclick="resetGrouping()">重置分組</button>
+  </div>
+  <div id="teams" class="teamGrid"></div>
+  <details class="fold" id="unassignedBox" ontoggle="unassignedOpen=this.open">
+   <summary id="unassignedSummary">未分組</summary>
+   <div id="unassigned"></div>
+  </details>
+  <details class="fold"><summary>＋ 新增參賽者（朋友臨時來）</summary>
+  <input type="text" id="newPlayer" placeholder="名字">
+  <select id="newPlayerKind"><option>大人</option><option>朋友</option><option>長輩</option><option>小孩</option><option>孕婦</option><option>觀眾</option></select>
+  <button class="btn" onclick="addPlayer()">加入參賽名單</button></details>
+ </div>
+ <div class="card"><h2>🏆 計分板</h2>
+  <div id="ranking"></div>
+  <div id="scores"></div>
+  <div class="btnRow">
+   <button class="btn ghost" onclick="undoScore()">↩️ 復原上一步</button>
+   <button class="btn gold" onclick="openBigScore()">🔠 大字模式（接電視）</button>
+   <button class="btn ghost" onclick="resetScores()">清空分數</button>
+  </div>
+ </div>
 </section>
 
 <section id="tab-tasks" class="hidden">
  <div class="card"><h2>🛒 採買清單</h2><p><small class="note">點項目旁的名字就能換負責人，改完自動同步。</small></p><div id="buy"></div></div>
  <div class="card"><h2>🚗 裝車清單（誰帶什麼）</h2><div id="carry"></div></div>
- <div class="card"><h2>📦 道具庫存</h2><div id="stock"></div></div>
+ <div class="card"><details class="fold"><summary style="font-size:19px">📦 道具庫存（點開看）</summary><div id="stock"></div></details></div>
  <div class="card"><h2>➕ 新增項目</h2>
   <input type="text" id="newTitle" placeholder="項目名稱">
   <select id="newType"><option value="buy">採買清單</option><option value="carry">裝車清單</option><option value="stock">道具庫存</option><option value="todo">待辦事項</option></select>
@@ -183,6 +187,7 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
 </section>
 </main>
 <footer>家庭活動籌備板・小豬維護 🐷</footer>
+<div id="toast"></div>
 <div id="confirmBox" class="hidden"><div class="box"><p id="confirmMsg"></p><div class="btnRow"><button class="btn ghost" onclick="closeConfirm(false)">取消</button><button class="btn" onclick="closeConfirm(true)">確定</button></div></div></div>
 <div id="bigScore" class="hidden"><h2>🏆 目前比分</h2><div id="bigRows"></div><button onclick="closeBigScore()">關閉大字模式</button></div>
 
@@ -296,7 +301,7 @@ async function initSync(){
 savePrefs();
 
 const STAGES=[
- ["開場與分組",10,"介紹主題、抽籤分 3–4 隊、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用上面分組板隨機分隊，阿嬤和子瑩先鎖定再洗牌；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。"],
+ ["開場與分組",10,"介紹主題、依當天隊伍分組、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用下面分組板隨機分隊，想固定阿嬤和子瑩在哪隊先選進去再鎖定；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。"],
  ["關卡 1：棒打偷杯仔（暖場）",15,"依口令摸頭／耳朵／肩膀，聽到關鍵字搶杯或用軟棒輕敲對方杯子，兩兩 PK 累計積分。","長輩小孩對戰給 1 次失誤免淘汰；禁止敲手。","🎤 開場白：「第一關暖身！聽我口令摸頭、摸耳朵、摸肩膀，聽到『搶』就搶杯子，慢的人杯子被敲走！」|🎲 玩法：兩人面對面，桌上一個紙杯，依口令動作，關鍵字出現時搶杯或用泡棉棒輕敲對方杯子。|🏆 計分：每贏一回合得 1 分，隊員輪流上場累計。|🧺 道具：紙杯、泡棉棒 2 支，桌子一張。|⚖️ 爭議：提前搶跑算輸該回合；敲到手警告一次。"],
  ["關卡 2：繩夾乒乓球",15,"兩人拉緊繩子夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。","長輩縮短距離 30%，掉落免回起點。","🎤 開場白：「第二關考默契！兩個人拉緊繩子夾住乒乓球，運到終點放進籃子，掉下來要撿起來重夾！」|🎲 玩法：兩人各拉繩子一端夾球移動，限時 2 分鐘運送，球掉落原地撿起繼續。|🏆 計分：進籃一顆 2 分，限時內顆數多者勝。|🧺 道具：棉繩、乒乓球 20 顆、籃子／紙箱。|⚖️ 爭議：用手扶球該顆不算。"],
  ["關卡 3：條件心臟病（親子合作版）",12,"指定條件出現才拍牌，親子一人唸條件一人拍，拍對得分拍錯扣分。","大字條件提示卡放桌中；長輩拍軟墊保護手指。","🎤 開場白：「第三關親子合作！看到符合條件的牌就拍，一人唸條件、一人拍，拍錯要扣分喔！」|🎲 玩法：輪流翻牌，出現指定條件（例：紅色、水果）就拍牌，親子一人唸一人拍。|🏆 計分：拍對得 1 分，拍錯扣 1 分。|🧺 道具：撲克牌 2 副、A4 條件提示卡、軟墊。|⚖️ 爭議：同時拍到以手在下方者為準，主持判定。"],
@@ -309,7 +314,8 @@ const MINES=["子瑩懷孕中：食物全熟、不生食不半熟蛋、避開酒
 const VOTE_OPTS={A:["方案 A 小資搞笑組","預算 NT$500–800：禮券＋小零食；懲罰吃超酸糖果"],B:["方案 B 年味實用組","預算 NT$1,000–2,000：米／水果禮盒＋小紅包；懲罰戴搞笑眼鏡拍全家福"],C:["方案 C 浮誇派對組","預算 NT$2,500+：刮刮樂＋獎盃大支票；懲罰芥末餅乾＋拜年短片"]};
 
 const $=id=>document.getElementById(id);
-let confirmCb=null;
+let confirmCb=null,toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function askConfirm(msg,cb){$("confirmMsg").textContent=msg;confirmCb=cb;$("confirmBox").classList.remove("hidden")}
 function closeConfirm(ok){$("confirmBox").classList.add("hidden");const cb=confirmCb;confirmCb=null;if(ok&&cb)cb()}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -320,7 +326,7 @@ const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 // 分頁
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
- ["home","flow","tasks","ideas","vote","history"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
+ ["home","flow","tasks","ideas","vote","history"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));window.scrollTo({top:0});});
 
 // 人員下拉
 $("who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
@@ -333,10 +339,10 @@ function ownerSelect(t){
  if(t.owner&&!PEOPLE.includes(t.owner))opts.push([t.owner,t.owner]);
  return `<select class="ownerSel" aria-label="負責人" title="點一下換負責人" onchange="changeOwner('${t.id}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(t.owner||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
 }
-function taskRow(t){
+function taskRow(t,hideDel){
  return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
  <div class="t">${esc(t.title)}${ownerSelect(t)}${t.note?`<div class="sub">${esc(t.note)}</div>`:""}</div>
- <button class="del" onclick="delTask('${t.id}')" aria-label="刪除">✕</button></div>`;
+ ${hideDel?"":`<button class="del" onclick="delTask('${t.id}')" aria-label="刪除">✕</button>`}</div>`;
 }
 function changeOwner(id,owner){const t=S.tasks.find(x=>x.id===id);if(t&&t.owner!==owner){t.owner=owner;save();renderTasks()}}
 function renderTasks(){
@@ -348,14 +354,14 @@ function renderTasks(){
 function renderMine(){
  const who=$("who").value;
  const list=S.tasks.filter(t=>t.owner===who&&t.type!=="stock");
- $("mytodos").innerHTML=list.length?list.map(taskRow).join(""):"<small class='note'>這位目前沒有待辦 🎉</small>";
+ $("mytodos").innerHTML=list.length?list.map(t=>taskRow(t,true)).join(""):"<small class='note'>這位目前沒有待辦 🎉</small>";
 }
 function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();renderTasks()}}
-function delTask(id){askConfirm("刪除這個項目？",()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save();renderTasks()})}
+function delTask(id){const t=S.tasks.find(x=>x.id===id);askConfirm("刪除「"+(t?t.title:"")+"」？",()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save();renderTasks()})}
 function addTask(){
- const title=$("newTitle").value.trim();if(!title){alert("先輸入項目名稱");return}
+ const title=$("newTitle").value.trim();if(!title){toast("先輸入項目名稱");return}
  S.tasks.push({id:nid(),type:$("newType").value,title,owner:$("newOwner").value,note:$("newNote").value.trim(),done:false});
- $("newTitle").value="";$("newNote").value="";save();renderTasks();alert("已新增 ✅");
+ $("newTitle").value="";$("newNote").value="";save();renderTasks();toast("已新增 ✅");
 }
 
 // 流程與歷年與地雷
@@ -373,19 +379,19 @@ function renderIdeas(){
  <span class="tag ${i.played?"played":""}">${i.played?"玩過":"未玩"}</span>${i.tag?`<span class="tag">${esc(i.tag)}</span>`:""}</div>
  <button class="del" onclick="delIdea('${i.id}')" aria-label="刪除">✕</button></div>`).join("")||"<small class='note'>沒有符合的點子</small>";
 }
-function delIdea(id){askConfirm("刪除這個點子？",()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()})}
+function delIdea(id){const i=S.ideas.find(x=>x.id===id);askConfirm("刪除點子「"+(i?i.name:"")+"」？",()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()})}
 function quickIdea(){
- const name=$("ideaName").value.trim();if(!name){alert("先輸入遊戲名稱");return}
+ const name=$("ideaName").value.trim();if(!name){toast("先輸入遊戲名稱");return}
  S.ideas.unshift({id:nid(),name,played:false,tag:$("ideaTag").value,link:$("ideaLink").value.trim()});
- $("ideaName").value="";$("ideaLink").value="";save();renderIdeas();alert("已加入點子庫 💡");
+ $("ideaName").value="";$("ideaLink").value="";save();renderIdeas();toast("已加入點子庫 💡");
 }
 
 // 投票
 function renderVotes(){
  const total=Object.values(S.votes).reduce((a,b)=>a+b,0);
- $("votes").innerHTML=Object.keys(VOTE_OPTS).map(k=>{
+ $("votes").innerHTML=`<p><small class="note">目前 ${total} 人投票${total<5?"，票數還少、還沒定案":""}</small></p>`+Object.keys(VOTE_OPTS).map(k=>{
   const pct=total?Math.round(S.votes[k]/total*100):0;
-  return `<button class="vote ${S.myVote===k?"sel":""}" onclick="vote('${k}')"><b>${VOTE_OPTS[k][0]}</b>　${S.votes[k]} 票（${pct}%）<div class="sub" style="color:var(--muted);font-size:14px">${VOTE_OPTS[k][1]}</div><div class="bar"><i style="width:${pct}%"></i></div></button>`;}).join("");
+  return `<button class="vote ${S.myVote===k?"sel":""}" onclick="vote('${k}')"><b>${VOTE_OPTS[k][0]}</b>　${S.votes[k]} 票${total>=5?"（"+pct+"%）":""}<div class="sub" style="color:var(--muted);font-size:14px">${VOTE_OPTS[k][1]}</div><div class="bar"><i style="width:${pct}%"></i></div></button>`;}).join("");
 }
 function vote(k){
  if(S.myVote===k){if(S.votes[k]>0)S.votes[k]--;S.myVote="";save();renderVotes();return;}
@@ -401,7 +407,7 @@ function copyAnnounce(){
 ⚠️ 吸管吹翻杯待試玩，太難換備用關卡
 🛒 採買最晚：蝦皮 1/22、實體 2/03
 ✅ 籌備板已更新，大家記得看自己的待辦！`;
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>alert("公告已複製，貼到 LINE 就好 📣"))}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast("公告已複製，貼到 LINE 就好 📣"))}
  else{prompt("複製這段公告：",txt)}
 }
 function exportJSON(){
@@ -410,7 +416,7 @@ function exportJSON(){
 }
 function importJSON(input){
  const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensureGame();if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensureGame();if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();toast("匯入成功 ✅")}catch(e){toast("檔案格式不對，匯入失敗")}});
  input.value="";
 }
 
@@ -448,10 +454,10 @@ function renderGame(){
 function assignTeam(id,team){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.team=team;save();renderGame()}}
 function toggleLock(id){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.locked=!pl.locked;save();renderGame()}}
 function addPlayer(){
- const name=$("newPlayer").value.trim();if(!name){alert("先輸入名字");return}
- if(S.game.players.some(x=>x.name===name)){alert("名單裡已經有「"+name+"」了");return}
+ const name=$("newPlayer").value.trim();if(!name){toast("先輸入名字");return}
+ if(S.game.players.some(x=>x.name===name)){toast("名單裡已經有「"+name+"」了");return}
  S.game.players.push({id:nid(),name,kind:$("newPlayerKind").value,team:"",locked:false});
- $("newPlayer").value="";save();renderGame();alert("已加入參賽名單 ✅");
+ $("newPlayer").value="";save();renderGame();toast("已加入參賽名單 ✅");
 }
 function delPlayer(id){
  const pl=S.game.players.find(x=>x.id===id);if(!pl)return;
@@ -467,7 +473,7 @@ function cancelRename(){editingTeam=null;renderGame()}
 function saveRename(id){const t=S.game.teams.find(x=>x.id===id);const name=$("renameInput").value.trim();editingTeam=null;if(t&&name){t.name=name;save()}renderGame()}
 function delTeam(id){
  const t=S.game.teams.find(x=>x.id===id);if(!t)return;
- if(S.game.teams.length<=2){alert("至少留兩隊");return}
+ if(S.game.teams.length<=2){toast("至少留兩隊");return}
  askConfirm("刪除「"+t.name+"」？隊員會回到未分組。",()=>{
   S.game.players.forEach(x=>{if(x.team===id)x.team=""});
   S.game.teams=S.game.teams.filter(x=>x.id!==id);
@@ -476,10 +482,10 @@ function delTeam(id){
 }
 function randomTeams(){
  const g=S.game;
- if(g.teams.length<2){alert("至少要兩隊");return}
- const pool=g.players.filter(x=>!x.locked&&x.kind!=="觀眾");
- if(!pool.length){alert("沒有可以分組的人（都被鎖定或觀眾）");return}
- askConfirm("隨機分組？鎖定的人不動，觀眾不參加，其他人重新洗牌。",()=>{
+ if(g.teams.length<2){toast("至少要兩隊");return}
+ const pool=g.players.filter(x=>x.kind!=="觀眾"&&!(x.locked&&x.team));
+ if(!pool.length){toast("沒有可以分組的人（都被鎖定或觀眾）");return}
+ askConfirm("隨機分組？已分隊又鎖定的人不動，觀眾不參加，其他人重新洗牌。",()=>{
  const pri={"長輩":0,"孕婦":0,"小孩":1,"大人":2,"朋友":2};
  const shuffled=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  shuffled.sort((a,b)=>(pri[a.kind]??2)-(pri[b.kind]??2));
@@ -504,7 +510,7 @@ function renderScores(){
  const rank=rankingList();
  const medals=["🥇","🥈","🥉"];
  $("ranking").innerHTML=rank.map((r,i)=>`<div class="rankRow"><div class="rk">${medals[i]||(i+1)+"."}</div><div class="rn">${esc(r.name)}</div><div class="rp">${r.total}</div></div>`).join("");
- $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><details ${openStages.has(i)?"open":""} ontoggle="toggleStageOpen(${i},this.open)"><summary>${name}（${S.game.teams.map(t=>esc(t.name)+" "+scoreVal(i,t.id)).join("・")}）</summary>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button></div>`).join("")}</details></div>`).join("");
+ $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><details ${openStages.has(i)?"open":""} ontoggle="toggleStageOpen(${i},this.open)"><summary>${name}（${S.game.teams.map(t=>esc(t.name)+" "+scoreVal(i,t.id)).join("・")}）</summary>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button><button class="smallBtn" onclick="changeScore(${i},'${t.id}',2)">+2</button><button class="smallBtn" onclick="changeScore(${i},'${t.id}',5)">+5</button></div>`).join("")}</details></div>`).join("");
 }
 function changeScore(stage,team,delta){
  if(!S.game.scores[stage])S.game.scores[stage]={};
@@ -515,7 +521,7 @@ function changeScore(stage,team,delta){
 }
 function undoScore(){
  const last=S.game.history.pop();
- if(!last){alert("沒有可以復原的紀錄");return}
+ if(!last){toast("沒有可以復原的紀錄");return}
  if(!S.game.scores[last.stage])S.game.scores[last.stage]={};
  S.game.scores[last.stage][last.team]=scoreVal(last.stage,last.team)-last.delta;
  save();renderScores();
