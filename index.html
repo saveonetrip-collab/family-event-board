@@ -57,6 +57,11 @@ details .det p{margin:5px 0}
 select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;border:1px solid var(--line);border-radius:999px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;cursor:pointer}
 .lockBtn{background:none;border:0;font-size:16px;cursor:pointer;padding:2px 4px;opacity:.35}
 .lockBtn.on{opacity:1}
+.smallBtn{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:700;cursor:pointer;color:var(--red2);white-space:nowrap}
+.smallBtn:disabled{opacity:.4;cursor:default}
+.teamBox .tname{flex:1;font-weight:800;font-size:17px;min-width:0}
+details.fold{margin-top:6px}details.fold summary{font-size:15px}
+.scoreStage details{margin-top:0}.scoreStage summary{font-size:16px}
 .btnRow{display:flex;gap:8px;flex-wrap:wrap}.btnRow .btn{flex:1;min-width:130px}
 .rankRow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f5f5f4;font-size:18px}
 .rankRow .rk{font-weight:800;color:var(--gold);width:34px}.rankRow .rn{flex:1;font-weight:700}.rankRow .rp{font-size:26px;font-weight:800;color:var(--red)}
@@ -120,8 +125,10 @@ select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;bord
    <button class="btn ghost" onclick="resetGrouping()">重置分組</button>
   </div>
   <div id="teams" class="teamGrid"></div>
-  <h3 style="margin:16px 0 6px;color:var(--red2)">未分組</h3>
-  <div id="unassigned"></div>
+  <details class="fold" id="unassignedBox" ontoggle="unassignedOpen=this.open">
+   <summary id="unassignedSummary">未分組</summary>
+   <div id="unassigned"></div>
+  </details>
   <input type="text" id="newPlayer" placeholder="新增參賽者名字（朋友臨時來也可以）">
   <select id="newPlayerKind"><option>大人</option><option>朋友</option><option>長輩</option><option>小孩</option><option>孕婦</option><option>觀眾</option></select>
   <button class="btn" onclick="addPlayer()">加入參賽名單</button>
@@ -408,6 +415,9 @@ function importJSON(input){
 }
 
 // 分組＋計分板（當天模式）
+let openTeams=new Set(),unassignedOpen=false,openStages=new Set([0]),editingTeam=null;
+function toggleTeamOpen(id,open){open?openTeams.add(id):openTeams.delete(id)}
+function toggleStageOpen(i,open){open?openStages.add(i):openStages.delete(i)}
 const GAME_STAGES=["關卡 1 棒打偷杯仔","關卡 2 繩夾乒乓球","關卡 3 條件心臟病","關卡 4 吸管吹翻杯","關卡 5 呼拉圈控氣球"];
 function teamName(id){const t=S.game.teams.find(x=>x.id===id);return t?t.name:"未分組"}
 function playerRow(pl){
@@ -422,10 +432,16 @@ function renderGame(){
  const g=S.game;
  $("teams").innerHTML=g.teams.map(t=>{
   const members=g.players.filter(x=>x.team===t.id);
-  return `<div class="teamBox"><div class="thead"><input type="text" value="${esc(t.name)}" onchange="renameTeam('${t.id}',this.value)" aria-label="隊名"><span class="tag">${members.length} 人</span><button class="del" onclick="delTeam('${t.id}')" aria-label="刪除隊伍">✕</button></div>
-  ${members.length?members.map(playerRow).join(""):"<small class='note'>還沒有人</small>"}</div>`;
+  const head=editingTeam===t.id
+   ?`<div class="thead"><input type="text" id="renameInput" value="${esc(t.name)}" aria-label="新隊名"><button class="smallBtn" onclick="saveRename('${t.id}')">儲存</button><button class="smallBtn" onclick="cancelRename()">取消</button></div>`
+   :`<div class="thead"><div class="tname">${esc(t.name)}</div><span class="tag">${members.length} 人</span><button class="smallBtn" onclick="startRename('${t.id}')">✏️ 改名</button><button class="smallBtn" onclick="delTeam('${t.id}')" ${g.teams.length<=2?"disabled title='至少留兩隊'":""}>刪除隊伍</button></div>`;
+  return `<div class="teamBox">${head}
+  <details class="fold" ${openTeams.has(t.id)?"open":""} ontoggle="toggleTeamOpen('${t.id}',this.open)"><summary>隊員名單（${members.length} 人）</summary>
+  ${members.length?members.map(playerRow).join(""):"<small class='note'>還沒有人</small>"}</details></div>`;
  }).join("");
  const un=g.players.filter(x=>!x.team);
+ $("unassignedSummary").textContent="未分組（"+un.length+" 人）";
+ $("unassignedBox").open=unassignedOpen;
  $("unassigned").innerHTML=un.length?un.map(playerRow).join(""):"<small class='note'>全部都分好隊了 🎉</small>";
  renderScores();
 }
@@ -446,7 +462,9 @@ function addTeam(){
  S.game.teams.push({id:nid(),name:TEAM_EMOJI[n%TEAM_EMOJI.length]+" 第"+(n+1)+"隊"});
  save();renderGame();
 }
-function renameTeam(id,name){const t=S.game.teams.find(x=>x.id===id);if(t&&name.trim()){t.name=name.trim();save();renderGame()}}
+function startRename(id){editingTeam=id;renderGame();const i=$("renameInput");if(i){i.focus();i.select()}}
+function cancelRename(){editingTeam=null;renderGame()}
+function saveRename(id){const t=S.game.teams.find(x=>x.id===id);const name=$("renameInput").value.trim();editingTeam=null;if(t&&name){t.name=name;save()}renderGame()}
 function delTeam(id){
  const t=S.game.teams.find(x=>x.id===id);if(!t)return;
  if(S.game.teams.length<=2){alert("至少留兩隊");return}
@@ -486,7 +504,7 @@ function renderScores(){
  const rank=rankingList();
  const medals=["🥇","🥈","🥉"];
  $("ranking").innerHTML=rank.map((r,i)=>`<div class="rankRow"><div class="rk">${medals[i]||(i+1)+"."}</div><div class="rn">${esc(r.name)}</div><div class="rp">${r.total}</div></div>`).join("");
- $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><b>${name}</b>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button></div>`).join("")}</div>`).join("");
+ $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><details ${openStages.has(i)?"open":""} ontoggle="toggleStageOpen(${i},this.open)"><summary>${name}（${S.game.teams.map(t=>esc(t.name)+" "+scoreVal(i,t.id)).join("・")}）</summary>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button></div>`).join("")}</details></div>`).join("");
 }
 function changeScore(stage,team,delta){
  if(!S.game.scores[stage])S.game.scores[stage]={};
