@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家庭活動籌備板</title>
+<style>
+:root{--red:#b91c1c;--red2:#991b1b;--gold:#d97706;--cream:#fff7ed;--card:#ffffff;--ink:#292524;--muted:#78716c;--line:#fed7aa;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--cream);color:var(--ink);font-size:17px;line-height:1.55}
+header{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:20px 16px 14px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:2px}header p{margin:4px 0 0;color:#fecaca;font-size:14px}
+nav{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--line);display:flex;overflow-x:auto;z-index:10}
+nav button{flex:1 1 0;min-width:0;padding:13px 1px;border:0;background:none;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--red);border-bottom:3px solid var(--red)}
+main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:20px;color:var(--red2)}
+.count{text-align:center}.count .big{font-size:64px;font-weight:800;color:var(--red);line-height:1.1}
+.count .date{font-size:18px;font-weight:700}
+.pill{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 12px;margin:3px;font-size:14px;font-weight:600}
+.pill.hot{background:#fee2e2;color:var(--red2)}
+select,input[type=text],input[type=url]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;margin:6px 0;background:#fff}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin:8px 0}
+.btn.gold{background:var(--gold)}.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f4}
+.row:last-child{border-bottom:0}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
+.row .t{flex:1}.row.done .t{text-decoration:line-through;color:var(--muted)}
+.row .sub{font-size:13px;color:var(--muted)}
+.del{background:none;border:0;color:#d6d3d1;font-size:20px;cursor:pointer;padding:4px 8px}
+.tag{font-size:12px;background:#ffedd5;color:#9a3412;border-radius:6px;padding:1px 7px;margin-left:5px;white-space:nowrap}
+.tag.played{background:#dcfce7;color:var(--green)}
+.filters{display:flex;gap:8px;margin-bottom:10px}
+.filters button{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.filters button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.stage{border-left:4px solid var(--gold);padding:8px 0 8px 12px;margin-bottom:12px}
+.stage b{font-size:18px}.stage .min{color:var(--gold);font-weight:800}
+.stage p{margin:4px 0;font-size:15px}.stage .elder{color:#57534e;background:#fafaf9;border-radius:8px;padding:6px 10px}
+.vote{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left;font-size:16px}
+.vote.sel{border-color:var(--red);background:#fef2f2}
+.vote .bar{height:10px;background:#f5f5f4;border-radius:5px;margin-top:8px;overflow:hidden}
+.vote .bar i{display:block;height:100%;background:var(--gold)}
+small.note{color:var(--muted)}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🏮 家庭活動籌備板</h1><p>徐宇萱・Hitomi・吳雨柔・徐宇治・Kikori Wu</p></header>
+<nav id="nav">
+<button data-tab="home" class="on">首頁</button><button data-tab="flow">流程表</button><button data-tab="tasks">任務道具</button><button data-tab="ideas">點子庫</button><button data-tab="vote">獎懲投票</button><button data-tab="history">歷年活動</button>
+</nav>
+<main>
+<section id="tab-home">
+ <div class="card count">
+  <div class="date">🧧 2027 過年小遊戲・初二 2027/2/7（日）</div>
+  <div>還有 <span class="big" id="days">–</span> 天</div>
+  <div><span class="pill">T-21 啟動確認 1/17</span><span class="pill">T-14 網購下單 1/24</span><span class="pill">T-7 凍結流程 1/31</span></div>
+  <div><span class="pill hot">⚠️ 目前卡關：吸管吹翻杯待試玩，太難就換備用關卡</span></div>
+ </div>
+ <div class="card"><h2>✅ 我的待辦</h2>
+  <select id="who"></select><div id="mytodos"></div>
+ </div>
+ <div class="card"><h2>💡 隨手貼靈感</h2>
+  <input type="text" id="ideaName" placeholder="遊戲名稱（必填）">
+  <input type="url" id="ideaLink" placeholder="IG / YouTube 連結（可留空）">
+  <select id="ideaTag"><option>過年</option><option>中秋</option><option>母親節</option><option>父親節</option><option>通用</option></select>
+  <button class="btn gold" onclick="quickIdea()">加入點子庫</button>
+ </div>
+ <div class="card"><h2>📣 LINE 公告</h2>
+  <button class="btn" onclick="copyAnnounce()">一鍵複製 LINE 公告</button>
+  <button class="btn ghost" onclick="exportJSON()">匯出資料備份（JSON）</button>
+  <button class="btn ghost" onclick="document.getElementById('imp').click()">匯入資料（JSON）</button>
+  <input type="file" id="imp" accept=".json" class="hidden" onchange="importJSON(this)">
+  <small class="note">資料存在這台裝置的瀏覽器裡。家人要同步時，用匯出檔案傳給對方匯入即可。</small>
+ </div>
+ <div class="card"><h2>⚠️ 家人地雷備忘</h2><div id="mines"></div></div>
+</section>
+
+<section id="tab-flow" class="hidden">
+ <div class="card"><h2>🎮 當天流程表（90 分鐘）</h2><div id="stages"></div>
+ <small class="note">五關規則為草案，待與原影片核對。吸管吹翻杯需先試玩。</small></div>
+ <div class="card"><h2>🆘 備用關卡</h2>
+  <div class="row"><div class="t"><b>最強模仿秀</b><div class="sub">零道具、長輩小孩都懂。吸管關太難時替換。</div></div></div>
+  <div class="row"><div class="t"><b>鬼話連篇（接龍故事）</b><div class="sub">不用動身體，阿嬤坐著就能玩。長輩不想移動時替換。</div></div></div>
+  <div class="row"><div class="t"><b>終極二選一</b><div class="sub">家庭專屬梗共鳴最高。道具漏帶時救場壓軸。</div></div></div>
+ </div>
+</section>
+
+<section id="tab-tasks" class="hidden">
+ <div class="card"><h2>🛒 採買清單</h2><div id="buy"></div></div>
+ <div class="card"><h2>🚗 裝車清單（誰帶什麼）</h2><div id="carry"></div></div>
+ <div class="card"><h2>📦 道具庫存</h2><div id="stock"></div></div>
+ <div class="card"><h2>➕ 新增項目</h2>
+  <input type="text" id="newTitle" placeholder="項目名稱">
+  <select id="newType"><option value="buy">採買清單</option><option value="carry">裝車清單</option><option value="stock">道具庫存</option><option value="todo">待辦事項</option></select>
+  <select id="newOwner"></select>
+  <input type="text" id="newNote" placeholder="備註（放哪／期限，可留空）">
+  <button class="btn" onclick="addTask()">新增</button>
+ </div>
+</section>
+
+<section id="tab-ideas" class="hidden">
+ <div class="card"><h2>🎲 遊戲點子庫</h2>
+  <div class="filters"><button data-f="all" class="on">全部</button><button data-f="played">玩過</button><button data-f="unplayed">未玩候選</button></div>
+  <div id="idealist"></div>
+ </div>
+</section>
+
+<section id="tab-vote" class="hidden">
+ <div class="card"><h2>🗳️ 獎懲方案投票</h2><p><small class="note">點選方案投票，可改票，再點一次同一方案可取消。票數存在這台裝置。</small></p><div id="votes"></div></div>
+</section>
+
+<section id="tab-history" class="hidden">
+ <div class="card"><h2>📜 歷年活動</h2><div id="hist"></div></div>
+</section>
+</main>
+<footer>家庭活動籌備板・小豬維護 🐷</footer>
+
+<script>
+const PEOPLE=["徐宇萱","Hitomi","吳雨柔","徐宇治","Kikori Wu"];
+const KEY="family-event-board-v1";
+let idc=1; const nid=()=>"i"+(Date.now())+(idc++);
+function seed(){
+ const buy=[["乒乓球 20 顆","蝦皮最晚 1/22・實體 2/03"],["棉繩 1 卷","實體 2/03"],["輕量紙杯 50 入","實體 2/03"],["獨立粗吸管 50 支","一人一支不共用・實體 2/03"],["泡棉棒 2 支","蝦皮 1/22・實體 2/03"],["呼拉圈 2–4 個","蝦皮 1/22（春節物流前）"],["氣球＋打氣筒","實體 2/03"],["A4 條件提示卡 2 張","大字輸出・2/04 前"]];
+ const carry=[["藍牙音響","Hitomi"],["HDMI 線／Type-C 轉接頭","Hitomi"],["撲克牌 2 副","徐宇萱"],["奇異筆／麥克筆","Hitomi"],["膠帶＋紙板夾","Hitomi"],["獎品與懲罰道具","徐宇萱"]];
+ const stock=["紅布條","負能量指引卡","扇子","套圈圈","釣水球組","變臉臉譜","黑色領結","浮誇耳環","巨大支票","藍牙音響","HDMI 轉接頭","童軍繩（在學校）","抓石子","自製畫片","假楓葉藤蔓","奇異筆","大傘","造型泳圈","塑膠高腳杯","泡泡機","紙板夾","紅黃牌","夏威夷花圈","賓果紙","旅遊小旗子","長竹籤","白板筆"];
+ const todos=[["準備過年五關道具","徐宇萱"],["確認初二日期與人數（給爸爸 A/B 選擇題）","Hitomi"],["吸管吹翻杯試玩","Hitomi"],["條件提示卡設計輸出","吳雨柔"],["當天攝影／Vlog","徐宇治"],["現場計分與場佈","Kikori Wu"]];
+ const played=["摺棉被／全副武裝","射擊打瓶子","手榴彈投擲","推杯子決定伙食","吹乒乓球沾麵粉","玉兔搗麻糬","嫦娥奔月戳氣球","吳剛伐木","畫我的媽媽","母親是非題","人臉拼圖","負能量指引卡","角色卡秘密任務","釣水球","套圈圈","骰寶","麻將萬字","撲克 21 點","Kahoot 問答","歌唱大賽","丟畫片","抓石子","撲克旋轉木馬","吃太陽餅不掉屑","拆免洗竹筷","糖餅挑戰","創意串燒貼紙投票","菜單接龍","猜謎配對交換禮物","許願卡掛樹","估算肉重量","終極二選一","密碼傳遞比手畫腳","月光沙灘排球","海灘度假接力","月光尋寶","月光盲飲","夾球接力"];
+ const unplayed=["注音聯想","家族一秒演技王","鬼話連篇接龍","最強模仿秀","神秘味覺盲吃","終極睡衣秀","跳舞接龍","拔凳子","果園菜園動物園","端午包粽大對抗","戳箱子氣球","繩夾乒乓球（2027過年）","棒打偷杯仔（2027過年）","條件心臟病親子版（2027過年）","吸管吹翻杯（2027過年・待試玩）","呼拉圈控氣球（2027過年）"];
+ return {
+  tasks:[
+   ...buy.map(x=>({id:nid(),type:"buy",title:x[0],owner:"徐宇萱",note:x[1],done:false})),
+   ...carry.map(x=>({id:nid(),type:"carry",title:x[0],owner:x[1],note:"",done:false})),
+   ...stock.map(x=>({id:nid(),type:"stock",title:x,owner:"",note:"保管人待確認",done:false})),
+   ...todos.map(x=>({id:nid(),type:"todo",title:x[0],owner:x[1],note:"",done:false}))
+  ],
+  ideas:[
+   ...played.map(x=>({id:nid(),name:x,played:true,tag:"",link:""})),
+   ...unplayed.map(x=>({id:nid(),name:x,played:false,tag:"",link:""}))
+  ],
+  votes:{A:0,B:0,C:0},myVote:"",who:"徐宇萱"
+ };
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+save();
+
+const STAGES=[
+ ["開場與分組",10,"介紹主題、抽籤分 3–4 隊、公布獎懲規則。",""],
+ ["關卡 1：棒打偷杯仔（暖場）",15,"依口令摸頭／耳朵／肩膀，聽到關鍵字搶杯或用軟棒輕敲對方杯子，兩兩 PK 累計積分。","長輩小孩對戰給 1 次失誤免淘汰；禁止敲手。"],
+ ["關卡 2：繩夾乒乓球",15,"兩人拉緊繩子夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。","長輩縮短距離 30%，掉落免回起點。"],
+ ["關卡 3：條件心臟病（親子合作版）",12,"指定條件出現才拍牌，親子一人唸條件一人拍，拍對得分拍錯扣分。","大字條件提示卡放桌中；長輩拍軟墊保護手指。"],
+ ["關卡 4：吸管吹翻杯",13,"只能用吸管吹氣把紙杯吹翻或吹到目標區，接力完成。個人吸管不共用。","用超輕紙杯、縮短距離；待試玩，太難換最強模仿秀。"],
+ ["關卡 5：呼拉圈控氣球（壓軸）",15,"將氣球控制在呼拉圈範圍內移動到終點或撐過指定秒數。","長輩可手持圈免搖呼拉圈；空間不足改原地 20 秒。"],
+ ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。",""]
+];
+const HISTORY=[["2021","軍營新訓主題"],["2021 中秋","中秋聯歡晚會"],["2022 母親節","九天玄女線上版"],["2023 母親節","韓國宮廷風"],["2023 中秋","日本祭典"],["2024 母親節","海底撈主題"],["2024 父親節","賭神港風派對"],["2024 中秋","取消（長輩時間不確定）"],["2025 母親節","天冷好聲音"],["2025 父親節","台味魷魚遊戲"],["2025 中秋","日式居酒屋"],["2026 母親節","世界盃足球主題"],["2026 父親節","金特務：老爸本色"],["2026 中秋","沙灘 BBQ × 月光尋寶（近 30 人）"]];
+const MINES=["松英吃素，蔥、蒜都不行，訂餐要另外安排","阿嬤走不了太多路，減少移動與久站","爸爸常已讀不回：給 A/B 選擇題，註明沒回就選 A","客廳空間小，不適合大型動態遊戲","接電視自備 HDMI 線／Type-C 轉接頭","開會時段 19–20 點或 21–22 點（雨柔晚、Hitomi 早睡）","徐宇治輪班，大型企劃綁他要最早確認班表","長輩偏好能喝酒不用開車、不喜歡煮太累或太晚結束"];
+const VOTE_OPTS={A:["方案 A 小資搞笑組","預算 NT$500–800：禮券＋小零食；懲罰吃超酸糖果"],B:["方案 B 年味實用組","預算 NT$1,000–2,000：米／水果禮盒＋小紅包；懲罰戴搞笑眼鏡拍全家福"],C:["方案 C 浮誇派對組","預算 NT$2,500+：刮刮樂＋獎盃大支票；懲罰芥末餅乾＋拜年短片"]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// 倒數
+(function(){const t=new Date("2027-02-07T00:00:00+08:00"),n=new Date();$("days").textContent=Math.max(0,Math.ceil((t-n)/864e5))})();
+
+// 分頁
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ ["home","flow","tasks","ideas","vote","history"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
+
+// 人員下拉
+$("who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
+$("newOwner").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
+if(S.who&&PEOPLE.includes(S.who))$("who").value=S.who;
+$("who").onchange=()=>{S.who=$("who").value;save();renderMine();};
+
+function taskRow(t){
+ return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+ <div class="t">${esc(t.title)}${t.owner?`<span class="tag">${esc(t.owner)}</span>`:""}${t.note?`<div class="sub">${esc(t.note)}</div>`:""}</div>
+ <button class="del" onclick="delTask('${t.id}')" aria-label="刪除">✕</button></div>`;
+}
+function renderTasks(){
+ ["buy","carry","stock"].forEach(ty=>{
+  const list=S.tasks.filter(t=>t.type===ty);
+  $(ty).innerHTML=list.length?list.map(taskRow).join(""):"<small class='note'>目前沒有項目</small>";});
+ renderMine();
+}
+function renderMine(){
+ const who=$("who").value;
+ const list=S.tasks.filter(t=>t.owner===who&&t.type!=="stock");
+ $("mytodos").innerHTML=list.length?list.map(taskRow).join(""):"<small class='note'>這位目前沒有待辦 🎉</small>";
+}
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();renderTasks()}}
+function delTask(id){if(confirm("刪除這個項目？")){S.tasks=S.tasks.filter(x=>x.id!==id);save();renderTasks()}}
+function addTask(){
+ const title=$("newTitle").value.trim();if(!title){alert("先輸入項目名稱");return}
+ S.tasks.push({id:nid(),type:$("newType").value,title,owner:$("newOwner").value,note:$("newNote").value.trim(),done:false});
+ $("newTitle").value="";$("newNote").value="";save();renderTasks();alert("已新增 ✅");
+}
+
+// 流程與歷年與地雷
+$("stages").innerHTML=STAGES.map(s=>`<div class="stage"><b>${s[0]}</b> <span class="min">${s[1]} 分鐘</span><p>${s[2]}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${s[3]}</p>`:""}</div>`).join("");
+$("hist").innerHTML=HISTORY.map(h=>`<div class="row"><div class="t"><b>${h[0]}</b>　${h[1]}</div></div>`).join("");
+$("mines").innerHTML=MINES.map(m=>`<div class="row"><div class="t">• ${m}</div></div>`).join("");
+
+// 點子庫
+let filter="all";
+document.querySelector(".filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("on",x===b));filter=b.dataset.f;renderIdeas();});
+function renderIdeas(){
+ const list=S.ideas.filter(i=>filter==="all"||(filter==="played")===i.played);
+ $("idealist").innerHTML=list.map(i=>`<div class="row"><div class="t">${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)}
+ <span class="tag ${i.played?"played":""}">${i.played?"玩過":"未玩"}</span>${i.tag?`<span class="tag">${esc(i.tag)}</span>`:""}</div>
+ <button class="del" onclick="delIdea('${i.id}')" aria-label="刪除">✕</button></div>`).join("")||"<small class='note'>沒有符合的點子</small>";
+}
+function delIdea(id){if(confirm("刪除這個點子？")){S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()}}
+function quickIdea(){
+ const name=$("ideaName").value.trim();if(!name){alert("先輸入遊戲名稱");return}
+ S.ideas.unshift({id:nid(),name,played:false,tag:$("ideaTag").value,link:$("ideaLink").value.trim()});
+ $("ideaName").value="";$("ideaLink").value="";save();renderIdeas();alert("已加入點子庫 💡");
+}
+
+// 投票
+function renderVotes(){
+ const total=Object.values(S.votes).reduce((a,b)=>a+b,0);
+ $("votes").innerHTML=Object.keys(VOTE_OPTS).map(k=>{
+  const pct=total?Math.round(S.votes[k]/total*100):0;
+  return `<button class="vote ${S.myVote===k?"sel":""}" onclick="vote('${k}')"><b>${VOTE_OPTS[k][0]}</b>　${S.votes[k]} 票（${pct}%）<div class="sub" style="color:var(--muted);font-size:14px">${VOTE_OPTS[k][1]}</div><div class="bar"><i style="width:${pct}%"></i></div></button>`;}).join("");
+}
+function vote(k){
+ if(S.myVote===k){if(S.votes[k]>0)S.votes[k]--;S.myVote="";save();renderVotes();return;}
+ if(S.myVote&&S.votes[S.myVote]>0)S.votes[S.myVote]--;
+ S.votes[k]++;S.myVote=k;save();renderVotes();
+}
+
+// 公告與備份
+function copyAnnounce(){
+ const txt=`🏮 2027 過年小遊戲籌備中 🏮
+📅 初二 2027/2/7（日）
+🎮 五關：棒打偷杯仔、繩夾乒乓球、條件心臟病、吸管吹翻杯、呼拉圈控氣球
+⚠️ 吸管吹翻杯待試玩，太難換備用關卡
+🛒 採買最晚：蝦皮 1/22、實體 2/03
+✅ 籌備板已更新，大家記得看自己的待辦！`;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>alert("公告已複製，貼到 LINE 就好 📣"))}
+ else{prompt("複製這段公告：",txt)}
+}
+function exportJSON(){
+ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="家庭活動籌備板備份.json";a.click();
+}
+function importJSON(input){
+ const f=input.files[0];if(!f)return;
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;S=d;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
+ input.value="";
+}
+function renderAll(){renderTasks();renderIdeas();renderVotes()}
+renderAll();
+</script>
+</body>
+</html>
