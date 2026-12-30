@@ -44,6 +44,34 @@ select.ownerSel{width:auto;max-width:118px;padding:3px 22px 3px 8px;margin:0 0 0
 small.note{color:var(--muted)}
 .hidden{display:none}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+details{margin-top:8px}details summary{cursor:pointer;color:var(--red);font-weight:700;font-size:15px}
+details .det{background:#fff7ed;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
+details .det p{margin:5px 0}
+.teamGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.teamGrid{grid-template-columns:1fr}}
+.teamBox{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fffdf9}
+.teamBox .thead{display:flex;gap:6px;align-items:center}
+.teamBox input[type=text]{flex:1;padding:7px 9px;margin:0;font-weight:800;font-size:16px}
+.prow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #f5f5f4;font-size:15px}
+.prow:last-child{border-bottom:0}.prow .pn{flex:1;min-width:0}
+select.teamSel{width:auto;max-width:104px;padding:3px 20px 3px 7px;margin:0;border:1px solid var(--line);border-radius:999px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;cursor:pointer}
+.lockBtn{background:none;border:0;font-size:16px;cursor:pointer;padding:2px 4px;opacity:.35}
+.lockBtn.on{opacity:1}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap}.btnRow .btn{flex:1;min-width:130px}
+.rankRow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f5f5f4;font-size:18px}
+.rankRow .rk{font-weight:800;color:var(--gold);width:34px}.rankRow .rn{flex:1;font-weight:700}.rankRow .rp{font-size:26px;font-weight:800;color:var(--red)}
+.scoreStage{border-top:1.5px dashed var(--line);padding:10px 0}
+.scoreStage b{font-size:16px}
+.scoreLine{display:flex;align-items:center;gap:8px;padding:5px 0}
+.scoreLine .sn{flex:1;min-width:0;font-size:15px}
+.pmBtn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;font-weight:800;cursor:pointer;color:var(--red)}
+.pmBtn:active{background:#fee2e2}
+.scoreVal{width:44px;text-align:center;font-size:20px;font-weight:800}
+#bigScore{position:fixed;inset:0;background:#7f1d1d;color:#fff;z-index:99;padding:28px 20px;overflow:auto;text-align:center}
+#bigScore h2{font-size:34px;margin:6px 0 18px}
+#bigScore .bRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:16px 20px;margin:12px auto;max-width:720px;font-size:30px;font-weight:800}
+#bigScore .bRow .bp{font-size:52px;color:#fde68a}
+#bigScore button{margin-top:18px;padding:14px 34px;font-size:18px;border-radius:12px;border:0;background:#fff;color:#991b1b;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -79,12 +107,38 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 
 <section id="tab-flow" class="hidden">
+ <div class="card"><h2>👥 分組（當天模式）</h2>
+  <p><small class="note">點名字旁的選單換隊；🔒 鎖定的人隨機分組時不動（阿嬤、子瑩先鎖好再洗牌）。觀眾不參加隨機分組。改完自動同步，約定一位計分員操作就好。</small></p>
+  <div class="btnRow">
+   <button class="btn gold" onclick="randomTeams()">🎲 隨機分組</button>
+   <button class="btn ghost" onclick="addTeam()">＋ 新增隊伍</button>
+   <button class="btn ghost" onclick="resetGrouping()">重置分組</button>
+  </div>
+  <div id="teams" class="teamGrid"></div>
+  <h3 style="margin:16px 0 6px;color:var(--red2)">未分組</h3>
+  <div id="unassigned"></div>
+  <input type="text" id="newPlayer" placeholder="新增參賽者名字（朋友臨時來也可以）">
+  <select id="newPlayerKind"><option>大人</option><option>朋友</option><option>長輩</option><option>小孩</option><option>孕婦</option><option>觀眾</option></select>
+  <button class="btn" onclick="addPlayer()">加入參賽名單</button>
+ </div>
+ <div class="card"><h2>🏆 計分板</h2>
+  <div id="ranking"></div>
+  <div id="scores"></div>
+  <div class="btnRow">
+   <button class="btn ghost" onclick="undoScore()">↩️ 復原上一步</button>
+   <button class="btn gold" onclick="openBigScore()">🔠 大字模式（接電視）</button>
+   <button class="btn ghost" onclick="resetScores()">清空分數</button>
+  </div>
+ </div>
  <div class="card"><h2>🎮 當天流程表（90 分鐘）</h2><div id="stages"></div>
  <small class="note">五關規則為草案，待與原影片核對。吸管吹翻杯需先試玩。</small></div>
  <div class="card"><h2>🆘 備用關卡</h2>
-  <div class="row"><div class="t"><b>最強模仿秀</b><div class="sub">零道具、長輩小孩都懂。吸管關太難時替換。</div></div></div>
-  <div class="row"><div class="t"><b>鬼話連篇（接龍故事）</b><div class="sub">不用動身體，阿嬤坐著就能玩。長輩不想移動時替換。</div></div></div>
-  <div class="row"><div class="t"><b>終極二選一</b><div class="sub">家庭專屬梗共鳴最高。道具漏帶時救場壓軸。</div></div></div>
+  <div class="row"><div class="t"><b>最強模仿秀</b><div class="sub">零道具、長輩小孩都懂。吸管關太難時替換。</div>
+   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「這一關不用道具，靠演技！抽到題目的人演，其他人猜，猜對的隊得分。」</p><p>🎲 玩法：每隊輪流派一人抽題表演（動物、職業、家人日常），限時 60 秒，隊友猜。</p><p>🏆 計分：猜對得 2 分，30 秒內猜對加 1 分。</p><p>👵 調整：長輩小孩題目出簡單版（貓、刷牙、騎摩托車）。</p></div></details></div></div>
+  <div class="row"><div class="t"><b>鬼話連篇（接龍故事）</b><div class="sub">不用動身體，阿嬤坐著就能玩。長輩不想移動時替換。</div>
+   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「我們一起編一個故事，一人一句，越瞎越好，講不下去的隊扣分！」</p><p>🎲 玩法：主持給第一句，各隊輪流接一句，限時 10 秒內接上。</p><p>🏆 計分：成功接上得 1 分，全場笑出來的主持可加 1 分。</p><p>👵 調整：全程坐著玩，阿嬤可以當開頭或結尾。</p></div></details></div></div>
+  <div class="row"><div class="t"><b>終極二選一</b><div class="sub">家庭專屬梗共鳴最高。道具漏帶時救場壓軸。</div>
+   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「最後一關，選邊站！我唸題目，選左邊站左邊、選右邊站右邊，跟多數人同邊的得分。」</p><p>🎲 玩法：主持唸二選一題目（例：過年吃火鍋還是烤肉），全員選邊，少數邊淘汰或扣分。</p><p>🏆 計分：活到最後的隊伍成員每人 1 分。</p><p>👵 調整：走不動的舉手選邊就好，不用真的移動。</p></div></details></div></div>
  </div>
 </section>
 
@@ -117,9 +171,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 </main>
 <footer>家庭活動籌備板・小豬維護 🐷</footer>
+<div id="bigScore" class="hidden"><h2>🏆 目前比分</h2><div id="bigRows"></div><button onclick="closeBigScore()">關閉大字模式</button></div>
 
 <script>
 const PEOPLE=["徐宇萱","Hitomi","吳雨柔","徐宇治","Kikori Wu"];
+// 分組計分參賽名單（家族樹種子，與籌備組五人分開）
+const SEED_PLAYERS=[["阿嬤","長輩"],["松英","長輩"],["松菊","長輩"],["蒼楨","長輩"],["宇萱","大人"],["偉憶","大人"],["宇辰","大人"],["孟翰","大人"],["采軒","小孩"],["友宏","小孩"],["宇治","大人"],["子瑩","孕婦"],["水潭","長輩"],["惠卿","長輩"],["雨瞳","大人"],["雨柔","大人"],["雨樵","大人"],["松竺","長輩"],["竹萍","長輩"],["木龍","長輩"],["孟昕","大人"],["孟昕老公","大人"],["庭勻","大人"],["庭勻老公","大人"],["子棨","小孩"],["蒼統","長輩"],["敏純","大人"],["敏純老公","大人"],["敏芳","大人"],["敏芳老公","大人"],["三叔","長輩"],["阿婷","大人"],["瑋倫","小孩"],["婉綾","大人"],["婉晴","大人"],["肥鍋","觀眾"],["小佩","觀眾"],["敏純兒子","觀眾"],["敏芳兒子","觀眾"]];
+const TEAM_EMOJI=["🔴","🔵","🟢","🟡","🟣","🟠"];
+function seedGame(){return{
+ teams:[{id:"t1",name:"🔴 紅隊"},{id:"t2",name:"🔵 藍隊"},{id:"t3",name:"🟢 綠隊"}],
+ players:SEED_PLAYERS.map((x,i)=>({id:"g"+(i+1),name:x[0],kind:x[1],team:"",locked:false})),
+ scores:{},history:[]
+}}
+function ensureGame(){if(!S.game||!Array.isArray(S.game.players)||!Array.isArray(S.game.teams)){S.game=seedGame();return true}if(!S.game.scores)S.game.scores={};if(!Array.isArray(S.game.history))S.game.history=[];return false}
 const KEY="family-event-board-v1";
 let idc=1; const nid=()=>"i"+(Date.now())+(idc++);
 function seed(){
@@ -140,6 +204,7 @@ function seed(){
    ...played.map(x=>({id:nid(),name:x,played:true,tag:"",link:""})),
    ...unplayed.map(x=>({id:nid(),name:x,played:false,tag:"",link:""}))
   ],
+  game:seedGame(),
   votes:{A:0,B:0,C:0},myVote:"",who:"徐宇萱"
  };
 }
@@ -149,7 +214,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 const PREF_KEY=KEY+"-prefs";
 let prefs={who:S.who||"徐宇萱",myVote:S.myVote||""};
 try{const p=JSON.parse(localStorage.getItem(PREF_KEY));if(p&&typeof p==="object")prefs={who:p.who||prefs.who,myVote:p.myVote||""}}catch(e){}
-S.who=prefs.who;S.myVote=prefs.myVote;
+S.who=prefs.who;S.myVote=prefs.myVote;ensureGame();
 function savePrefs(){prefs={who:S.who,myVote:S.myVote};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
 // 雲端同步（GitHub Pages 網站 + Cloudflare Worker + D1）
 // 部署 Worker 後把這行換成你的 Worker 網址（例如 https://family-event-board-api.你的帳號.workers.dev），不要加結尾斜線
@@ -180,6 +245,7 @@ async function pushState(){
 function applyRemote(remote,updatedAt){
  const who=S.who,myVote=S.myVote;
  S=Object.assign(seed(),remote);S.who=who;S.myVote=myVote;
+ const seededGame=ensureGame();
  if(!S.votes)S.votes={A:0,B:0,C:0};
  serverUpdatedAt=updatedAt||serverUpdatedAt;
  lastSyncedJSON=JSON.stringify(cloudState());dirty=false;
@@ -187,6 +253,7 @@ function applyRemote(remote,updatedAt){
  const whoEl=document.getElementById("who");
  if(whoEl&&PEOPLE.includes(S.who))whoEl.value=S.who;
  renderAll();setSyncStatus("✅ 已同步");
+ if(seededGame)save(); // 雲端還沒有分組計分資料時，把種子名單推上去
 }
 function isEditing(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 async function pullState(first){
@@ -216,13 +283,13 @@ async function initSync(){
 savePrefs();
 
 const STAGES=[
- ["開場與分組",10,"介紹主題、抽籤分 3–4 隊、公布獎懲規則。",""],
- ["關卡 1：棒打偷杯仔（暖場）",15,"依口令摸頭／耳朵／肩膀，聽到關鍵字搶杯或用軟棒輕敲對方杯子，兩兩 PK 累計積分。","長輩小孩對戰給 1 次失誤免淘汰；禁止敲手。"],
- ["關卡 2：繩夾乒乓球",15,"兩人拉緊繩子夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。","長輩縮短距離 30%，掉落免回起點。"],
- ["關卡 3：條件心臟病（親子合作版）",12,"指定條件出現才拍牌，親子一人唸條件一人拍，拍對得分拍錯扣分。","大字條件提示卡放桌中；長輩拍軟墊保護手指。"],
- ["關卡 4：吸管吹翻杯",13,"只能用吸管吹氣把紙杯吹翻或吹到目標區，接力完成。個人吸管不共用。","用超輕紙杯、縮短距離；待試玩，太難換最強模仿秀。"],
- ["關卡 5：呼拉圈控氣球（壓軸）",15,"將氣球控制在呼拉圈範圍內移動到終點或撐過指定秒數。","長輩可手持圈免搖呼拉圈；空間不足改原地 20 秒。"],
- ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。",""]
+ ["開場與分組",10,"介紹主題、抽籤分 3–4 隊、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用上面分組板隨機分隊，阿嬤和子瑩先鎖定再洗牌；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。"],
+ ["關卡 1：棒打偷杯仔（暖場）",15,"依口令摸頭／耳朵／肩膀，聽到關鍵字搶杯或用軟棒輕敲對方杯子，兩兩 PK 累計積分。","長輩小孩對戰給 1 次失誤免淘汰；禁止敲手。","🎤 開場白：「第一關暖身！聽我口令摸頭、摸耳朵、摸肩膀，聽到『搶』就搶杯子，慢的人杯子被敲走！」|🎲 玩法：兩人面對面，桌上一個紙杯，依口令動作，關鍵字出現時搶杯或用泡棉棒輕敲對方杯子。|🏆 計分：每贏一回合得 1 分，隊員輪流上場累計。|🧺 道具：紙杯、泡棉棒 2 支，桌子一張。|⚖️ 爭議：提前搶跑算輸該回合；敲到手警告一次。"],
+ ["關卡 2：繩夾乒乓球",15,"兩人拉緊繩子夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。","長輩縮短距離 30%，掉落免回起點。","🎤 開場白：「第二關考默契！兩個人拉緊繩子夾住乒乓球，運到終點放進籃子，掉下來要撿起來重夾！」|🎲 玩法：兩人各拉繩子一端夾球移動，限時 2 分鐘運送，球掉落原地撿起繼續。|🏆 計分：進籃一顆 2 分，限時內顆數多者勝。|🧺 道具：棉繩、乒乓球 20 顆、籃子／紙箱。|⚖️ 爭議：用手扶球該顆不算。"],
+ ["關卡 3：條件心臟病（親子合作版）",12,"指定條件出現才拍牌，親子一人唸條件一人拍，拍對得分拍錯扣分。","大字條件提示卡放桌中；長輩拍軟墊保護手指。","🎤 開場白：「第三關親子合作！看到符合條件的牌就拍，一人唸條件、一人拍，拍錯要扣分喔！」|🎲 玩法：輪流翻牌，出現指定條件（例：紅色、水果）就拍牌，親子一人唸一人拍。|🏆 計分：拍對得 1 分，拍錯扣 1 分。|🧺 道具：撲克牌 2 副、A4 條件提示卡、軟墊。|⚖️ 爭議：同時拍到以手在下方者為準，主持判定。"],
+ ["關卡 4：吸管吹翻杯",13,"只能用吸管吹氣把紙杯吹翻或吹到目標區，接力完成。個人吸管不共用。","用超輕紙杯、縮短距離；待試玩，太難換最強模仿秀。","🎤 開場白：「第四關用肺活量！只能用吸管吹，把紙杯吹翻或吹進目標區，不准用手碰！」|🎲 玩法：接力吹杯到目標區，個人吸管不共用，限時 2 分鐘。|🏆 計分：成功一杯 2 分，全隊完成加 3 分。|🧺 道具：輕量紙杯 50 入、獨立粗吸管 50 支。|⚖️ 爭議：手碰到杯子該杯重來；太難就換備用關卡最強模仿秀。"],
+ ["關卡 5：呼拉圈控氣球（壓軸）",15,"將氣球控制在呼拉圈範圍內移動到終點或撐過指定秒數。","長輩可手持圈免搖呼拉圈；空間不足改原地 20 秒。","🎤 開場白：「壓軸關！把氣球控制在呼拉圈裡面，移動到終點，氣球飛出去就重來！」|🎲 玩法：隊員接力控球移動，氣球離開圈範圍或落地重來該段。|🏆 計分：完成全程 5 分，依完成時間排名加分（第一名再加 3 分）。|🧺 道具：呼拉圈 2–4 個、氣球＋打氣筒。|⚖️ 爭議：用手抓氣球算失敗重來。"],
+ ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。","","🎤 開場白：「比分揭曉！先頒獎、再懲罰，最後全員大合照，一個都不能少！」|🎲 玩法：開大字模式公布總分，依投票方案頒獎與懲罰（子瑩飲食注意，懲罰食物避開孕婦）。|📸 提醒：活動組也要入鏡，找腳架或請家人代拍。"]
 ];
 const HISTORY=[["2021","軍營新訓主題"],["2021 中秋","中秋聯歡晚會"],["2022 母親節","九天玄女線上版"],["2023 母親節","韓國宮廷風"],["2023 中秋","日本祭典"],["2024 母親節","海底撈主題"],["2024 父親節","賭神港風派對"],["2024 中秋","取消（長輩時間不確定）"],["2025 母親節","天冷好聲音"],["2025 父親節","台味魷魚遊戲"],["2025 中秋","日式居酒屋"],["2026 母親節","世界盃足球主題"],["2026 父親節","金特務：老爸本色"],["2026 中秋","沙灘 BBQ × 月光尋寶（近 30 人）"]];
 const MINES=["子瑩懷孕中：食物全熟、不生食不半熟蛋、避開酒精與高汞大型魚、含糖飲料與濃茶咖啡少碰；海鮮可吃但須全熟，獎懲食物與訂餐一起檢查","松英吃素，蔥、蒜都不行，訂餐要另外安排","阿嬤走不了太多路，減少移動與久站","爸爸常已讀不回：給 A/B 選擇題，註明沒回就選 A","客廳空間小，不適合大型動態遊戲","接電視自備 HDMI 線／Type-C 轉接頭","開會時段 19–20 點或 21–22 點（雨柔晚、Hitomi 早睡）","徐宇治輪班，大型企劃綁他要最早確認班表","長輩偏好能喝酒不用開車、不喜歡煮太累或太晚結束"];
@@ -276,7 +343,7 @@ function addTask(){
 }
 
 // 流程與歷年與地雷
-$("stages").innerHTML=STAGES.map(s=>`<div class="stage"><b>${s[0]}</b> <span class="min">${s[1]} 分鐘</span><p>${s[2]}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${s[3]}</p>`:""}</div>`).join("");
+$("stages").innerHTML=STAGES.map(s=>`<div class="stage"><b>${s[0]}</b> <span class="min">${s[1]} 分鐘</span><p>${s[2]}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${s[3]}</p>`:""}${s[4]?`<details><summary>開場白與細節</summary><div class="det">${s[4].split("|").map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}</div>`).join("");
 $("hist").innerHTML=HISTORY.map(h=>`<div class="row"><div class="t"><b>${h[0]}</b>　${h[1]}</div></div>`).join("");
 $("mines").innerHTML=MINES.map(m=>`<div class="row"><div class="t">• ${m}</div></div>`).join("");
 
@@ -327,10 +394,117 @@ function exportJSON(){
 }
 function importJSON(input){
  const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensureGame();if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
  input.value="";
 }
-function renderAll(){renderTasks();renderIdeas();renderVotes()}
+
+// 分組＋計分板（當天模式）
+const GAME_STAGES=["關卡 1 棒打偷杯仔","關卡 2 繩夾乒乓球","關卡 3 條件心臟病","關卡 4 吸管吹翻杯","關卡 5 呼拉圈控氣球"];
+function teamName(id){const t=S.game.teams.find(x=>x.id===id);return t?t.name:"未分組"}
+function playerRow(pl){
+ const opts=[["","未分組"],...S.game.teams.map(t=>[t.id,t.name])];
+ return `<div class="prow"><div class="pn">${esc(pl.name)}<span class="tag">${esc(pl.kind)}</span></div>
+ <select class="teamSel" aria-label="隊伍" onchange="assignTeam('${pl.id}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(pl.team||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select>
+ <button class="lockBtn ${pl.locked?"on":""}" title="鎖定（隨機分組不動）" onclick="toggleLock('${pl.id}')">${pl.locked?"🔒":"🔓"}</button>
+ <button class="del" onclick="delPlayer('${pl.id}')" aria-label="刪除參賽者">✕</button></div>`;
+}
+function renderGame(){
+ ensureGame();
+ const g=S.game;
+ $("teams").innerHTML=g.teams.map(t=>{
+  const members=g.players.filter(x=>x.team===t.id);
+  return `<div class="teamBox"><div class="thead"><input type="text" value="${esc(t.name)}" onchange="renameTeam('${t.id}',this.value)" aria-label="隊名"><span class="tag">${members.length} 人</span><button class="del" onclick="delTeam('${t.id}')" aria-label="刪除隊伍">✕</button></div>
+  ${members.length?members.map(playerRow).join(""):"<small class='note'>還沒有人</small>"}</div>`;
+ }).join("");
+ const un=g.players.filter(x=>!x.team);
+ $("unassigned").innerHTML=un.length?un.map(playerRow).join(""):"<small class='note'>全部都分好隊了 🎉</small>";
+ renderScores();
+}
+function assignTeam(id,team){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.team=team;save();renderGame()}}
+function toggleLock(id){const pl=S.game.players.find(x=>x.id===id);if(pl){pl.locked=!pl.locked;save();renderGame()}}
+function addPlayer(){
+ const name=$("newPlayer").value.trim();if(!name){alert("先輸入名字");return}
+ if(S.game.players.some(x=>x.name===name)){alert("名單裡已經有「"+name+"」了");return}
+ S.game.players.push({id:nid(),name,kind:$("newPlayerKind").value,team:"",locked:false});
+ $("newPlayer").value="";save();renderGame();alert("已加入參賽名單 ✅");
+}
+function delPlayer(id){
+ const pl=S.game.players.find(x=>x.id===id);if(!pl)return;
+ if(confirm("把「"+pl.name+"」移出參賽名單？")){S.game.players=S.game.players.filter(x=>x.id!==id);save();renderGame()}
+}
+function addTeam(){
+ const n=S.game.teams.length;
+ S.game.teams.push({id:nid(),name:TEAM_EMOJI[n%TEAM_EMOJI.length]+" 第"+(n+1)+"隊"});
+ save();renderGame();
+}
+function renameTeam(id,name){const t=S.game.teams.find(x=>x.id===id);if(t&&name.trim()){t.name=name.trim();save();renderGame()}}
+function delTeam(id){
+ const t=S.game.teams.find(x=>x.id===id);if(!t)return;
+ if(S.game.teams.length<=2){alert("至少留兩隊");return}
+ if(confirm("刪除「"+t.name+"」？隊員會回到未分組。")){
+  S.game.players.forEach(x=>{if(x.team===id)x.team=""});
+  S.game.teams=S.game.teams.filter(x=>x.id!==id);
+  save();renderGame();
+ }
+}
+function randomTeams(){
+ const g=S.game;
+ if(g.teams.length<2){alert("至少要兩隊");return}
+ const pool=g.players.filter(x=>!x.locked&&x.kind!=="觀眾");
+ if(!pool.length){alert("沒有可以分組的人（都被鎖定或觀眾）");return}
+ if(!confirm("隨機分組？鎖定的人不動，觀眾不參加，其他人重新洗牌。"))return;
+ const pri={"長輩":0,"孕婦":0,"小孩":1,"大人":2,"朋友":2};
+ const shuffled=pool.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ shuffled.sort((a,b)=>(pri[a.kind]??2)-(pri[b.kind]??2));
+ const counts={};g.teams.forEach(t=>counts[t.id]=g.players.filter(x=>x.locked&&x.team===t.id).length);
+ shuffled.forEach(pl=>{
+  const target=g.teams.reduce((best,t)=>counts[t.id]<counts[best.id]?t:best,g.teams[0]);
+  pl.team=target.id;counts[target.id]++;
+ });
+ save();renderGame();
+}
+function resetGrouping(){
+ if(!confirm("重置分組？所有人回到未分組（鎖定也會解除）。"))return;
+ S.game.players.forEach(x=>{x.team="";x.locked=false});
+ save();renderGame();
+}
+function scoreVal(stage,team){return (S.game.scores[stage]&&S.game.scores[stage][team])||0}
+function teamTotal(team){return GAME_STAGES.reduce((sum,_,i)=>sum+scoreVal(i,team),0)}
+function rankingList(){return [...S.game.teams].map(t=>({name:t.name,total:teamTotal(t.id)})).sort((a,b)=>b.total-a.total)}
+function renderScores(){
+ const rank=rankingList();
+ const medals=["🥇","🥈","🥉"];
+ $("ranking").innerHTML=rank.map((r,i)=>`<div class="rankRow"><div class="rk">${medals[i]||(i+1)+"."}</div><div class="rn">${esc(r.name)}</div><div class="rp">${r.total}</div></div>`).join("");
+ $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><b>${name}</b>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button></div>`).join("")}</div>`).join("");
+}
+function changeScore(stage,team,delta){
+ if(!S.game.scores[stage])S.game.scores[stage]={};
+ S.game.scores[stage][team]=scoreVal(stage,team)+delta;
+ S.game.history.push({stage,team,delta});
+ if(S.game.history.length>200)S.game.history=S.game.history.slice(-200);
+ save();renderScores();
+}
+function undoScore(){
+ const last=S.game.history.pop();
+ if(!last){alert("沒有可以復原的紀錄");return}
+ if(!S.game.scores[last.stage])S.game.scores[last.stage]={};
+ S.game.scores[last.stage][last.team]=scoreVal(last.stage,last.team)-last.delta;
+ save();renderScores();
+}
+function resetScores(){
+ if(!confirm("清空所有分數重新開始？"))return;
+ S.game.scores={};S.game.history=[];
+ save();renderScores();
+}
+function openBigScore(){
+ const rank=rankingList();
+ const medals=["🥇","🥈","🥉"];
+ $("bigRows").innerHTML=rank.map((r,i)=>`<div class="bRow"><div>${medals[i]||""} ${esc(r.name)}</div><div class="bp">${r.total}</div></div>`).join("");
+ $("bigScore").classList.remove("hidden");
+}
+function closeBigScore(){$("bigScore").classList.add("hidden")}
+
+function renderAll(){ensureGame();renderGame();renderTasks();renderIdeas();renderVotes()}
 renderAll();
 initSync();
 </script>
