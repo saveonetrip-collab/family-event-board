@@ -29,6 +29,7 @@ select,input[type=text],input[type=url]{width:100%;padding:12px;border:1.5px sol
 .row .sub{font-size:13px;color:var(--muted)}
 .del{background:none;border:0;color:#d6d3d1;font-size:20px;cursor:pointer;padding:4px 8px}
 .tag{font-size:12px;background:#ffedd5;color:#9a3412;border-radius:6px;padding:1px 7px;margin-left:5px;white-space:nowrap}
+select.ownerSel{width:auto;max-width:118px;padding:3px 22px 3px 8px;margin:0 0 0 6px;border:1px solid var(--line);border-radius:999px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;vertical-align:middle;cursor:pointer}
 .tag.played{background:#dcfce7;color:var(--green)}
 .filters{display:flex;gap:8px;margin-bottom:10px}
 .filters button{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:600;cursor:pointer}
@@ -88,7 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 
 <section id="tab-tasks" class="hidden">
- <div class="card"><h2>🛒 採買清單</h2><div id="buy"></div></div>
+ <div class="card"><h2>🛒 採買清單</h2><p><small class="note">點項目旁的名字就能換負責人，改完自動同步。</small></p><div id="buy"></div></div>
  <div class="card"><h2>🚗 裝車清單（誰帶什麼）</h2><div id="carry"></div></div>
  <div class="card"><h2>📦 道具庫存</h2><div id="stock"></div></div>
  <div class="card"><h2>➕ 新增項目</h2>
@@ -224,7 +225,7 @@ const STAGES=[
  ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。",""]
 ];
 const HISTORY=[["2021","軍營新訓主題"],["2021 中秋","中秋聯歡晚會"],["2022 母親節","九天玄女線上版"],["2023 母親節","韓國宮廷風"],["2023 中秋","日本祭典"],["2024 母親節","海底撈主題"],["2024 父親節","賭神港風派對"],["2024 中秋","取消（長輩時間不確定）"],["2025 母親節","天冷好聲音"],["2025 父親節","台味魷魚遊戲"],["2025 中秋","日式居酒屋"],["2026 母親節","世界盃足球主題"],["2026 父親節","金特務：老爸本色"],["2026 中秋","沙灘 BBQ × 月光尋寶（近 30 人）"]];
-const MINES=["松英吃素，蔥、蒜都不行，訂餐要另外安排","阿嬤走不了太多路，減少移動與久站","爸爸常已讀不回：給 A/B 選擇題，註明沒回就選 A","客廳空間小，不適合大型動態遊戲","接電視自備 HDMI 線／Type-C 轉接頭","開會時段 19–20 點或 21–22 點（雨柔晚、Hitomi 早睡）","徐宇治輪班，大型企劃綁他要最早確認班表","長輩偏好能喝酒不用開車、不喜歡煮太累或太晚結束"];
+const MINES=["子瑩懷孕中：食物全熟、不生食不半熟蛋、避開酒精與高汞大型魚、含糖飲料與濃茶咖啡少碰；海鮮可吃但須全熟，獎懲食物與訂餐一起檢查","松英吃素，蔥、蒜都不行，訂餐要另外安排","阿嬤走不了太多路，減少移動與久站","爸爸常已讀不回：給 A/B 選擇題，註明沒回就選 A","客廳空間小，不適合大型動態遊戲","接電視自備 HDMI 線／Type-C 轉接頭","開會時段 19–20 點或 21–22 點（雨柔晚、Hitomi 早睡）","徐宇治輪班，大型企劃綁他要最早確認班表","長輩偏好能喝酒不用開車、不喜歡煮太累或太晚結束"];
 const VOTE_OPTS={A:["方案 A 小資搞笑組","預算 NT$500–800：禮券＋小零食；懲罰吃超酸糖果"],B:["方案 B 年味實用組","預算 NT$1,000–2,000：米／水果禮盒＋小紅包；懲罰戴搞笑眼鏡拍全家福"],C:["方案 C 浮誇派對組","預算 NT$2,500+：刮刮樂＋獎盃大支票；懲罰芥末餅乾＋拜年短片"]};
 
 const $=id=>document.getElementById(id);
@@ -244,11 +245,17 @@ $("newOwner").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 if(S.who&&PEOPLE.includes(S.who))$("who").value=S.who;
 $("who").onchange=()=>{S.who=$("who").value;savePrefs();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderMine();};
 
+function ownerSelect(t){
+ const opts=[["","待認領"],...PEOPLE.map(p=>[p,p])];
+ if(t.owner&&!PEOPLE.includes(t.owner))opts.push([t.owner,t.owner]);
+ return `<select class="ownerSel" aria-label="負責人" title="點一下換負責人" onchange="changeOwner('${t.id}',this.value)">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(t.owner||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+}
 function taskRow(t){
  return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
- <div class="t">${esc(t.title)}${t.owner?`<span class="tag">${esc(t.owner)}</span>`:""}${t.note?`<div class="sub">${esc(t.note)}</div>`:""}</div>
+ <div class="t">${esc(t.title)}${ownerSelect(t)}${t.note?`<div class="sub">${esc(t.note)}</div>`:""}</div>
  <button class="del" onclick="delTask('${t.id}')" aria-label="刪除">✕</button></div>`;
 }
+function changeOwner(id,owner){const t=S.tasks.find(x=>x.id===id);if(t&&t.owner!==owner){t.owner=owner;save();renderTasks()}}
 function renderTasks(){
  ["buy","carry","stock"].forEach(ty=>{
   const list=S.tasks.filter(t=>t.type===ty);
