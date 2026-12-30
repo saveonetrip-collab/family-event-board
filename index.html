@@ -46,7 +46,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>🏮 家庭活動籌備板</h1><p>徐宇萱・Hitomi・吳雨柔・徐宇治・Kikori Wu</p></header>
+<header><h1>🏮 家庭活動籌備板</h1><p>徐宇萱・Hitomi・吳雨柔・徐宇治・Kikori Wu</p><p id="syncStatus" style="font-size:13px">☁️ 連線同步中…</p></header>
 <nav id="nav">
 <button data-tab="home" class="on">首頁</button><button data-tab="flow">流程表</button><button data-tab="tasks">任務道具</button><button data-tab="ideas">點子庫</button><button data-tab="vote">獎懲投票</button><button data-tab="history">歷年活動</button>
 </nav>
@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <button class="btn ghost" onclick="exportJSON()">匯出資料備份（JSON）</button>
   <button class="btn ghost" onclick="document.getElementById('imp').click()">匯入資料（JSON）</button>
   <input type="file" id="imp" accept=".json" class="hidden" onchange="importJSON(this)">
-  <small class="note">資料存在這台裝置的瀏覽器裡。家人要同步時，用匯出檔案傳給對方匯入即可。</small>
+  <small class="note">資料會自動雲端同步，家人打勾、投票、新增靈感大家都看得到。匯出／匯入是額外備份用。</small>
  </div>
  <div class="card"><h2>⚠️ 家人地雷備忘</h2><div id="mines"></div></div>
 </section>
@@ -108,7 +108,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </section>
 
 <section id="tab-vote" class="hidden">
- <div class="card"><h2>🗳️ 獎懲方案投票</h2><p><small class="note">點選方案投票，可改票，再點一次同一方案可取消。票數存在這台裝置。</small></p><div id="votes"></div></div>
+ <div class="card"><h2>🗳️ 獎懲方案投票</h2><p><small class="note">點選方案投票，可改票，再點一次同一方案可取消。票數全家同步。</small></p><div id="votes"></div></div>
 </section>
 
 <section id="tab-history" class="hidden">
@@ -144,8 +144,75 @@ function seed(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
-save();
+// 個人偏好（我的名字、我投的票）只存本機，不上雲、不被雲端覆蓋
+const PREF_KEY=KEY+"-prefs";
+let prefs={who:S.who||"徐宇萱",myVote:S.myVote||""};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY));if(p&&typeof p==="object")prefs={who:p.who||prefs.who,myVote:p.myVote||""}}catch(e){}
+S.who=prefs.who;S.myVote=prefs.myVote;
+function savePrefs(){prefs={who:S.who,myVote:S.myVote};try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+// 雲端同步（GitHub Pages 網站 + Cloudflare Worker + D1）
+// 部署 Worker 後把這行換成你的 Worker 網址（例如 https://family-event-board-api.你的帳號.workers.dev），不要加結尾斜線
+const API_BASE = "https://family-event-board-api.saveonetrip.workers.dev";
+let serverUpdatedAt=0,lastSyncedJSON="",pushTimer=null,pushing=false,dirty=false,pendingRemote=null;
+function cloudState(){const c=Object.assign({},S);delete c.who;delete c.myVote;return c}
+function setSyncStatus(txt){const el=document.getElementById("syncStatus");if(el)el.textContent=txt}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ savePrefs();
+ dirty=true;setSyncStatus("☁️ 同步中…");
+ clearTimeout(pushTimer);pushTimer=setTimeout(pushState,800);
+}
+async function pushState(){
+ if(pushing){clearTimeout(pushTimer);pushTimer=setTimeout(pushState,800);return}
+ const payload=JSON.stringify(cloudState());
+ if(payload===lastSyncedJSON){dirty=false;setSyncStatus("✅ 已同步");return}
+ pushing=true;setSyncStatus("☁️ 同步中…");
+ try{
+  const r=await fetch(API_BASE+"/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:JSON.parse(payload)})});
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json();
+  serverUpdatedAt=d.updated_at||Date.now();lastSyncedJSON=payload;dirty=false;
+  setSyncStatus("✅ 已同步");
+ }catch(e){setSyncStatus("📴 離線（用本機資料，連線後自動同步）")}
+ pushing=false;
+}
+function applyRemote(remote,updatedAt){
+ const who=S.who,myVote=S.myVote;
+ S=Object.assign(seed(),remote);S.who=who;S.myVote=myVote;
+ if(!S.votes)S.votes={A:0,B:0,C:0};
+ serverUpdatedAt=updatedAt||serverUpdatedAt;
+ lastSyncedJSON=JSON.stringify(cloudState());dirty=false;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const whoEl=document.getElementById("who");
+ if(whoEl&&PEOPLE.includes(S.who))whoEl.value=S.who;
+ renderAll();setSyncStatus("✅ 已同步");
+}
+function isEditing(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+async function pullState(first){
+ try{
+  const r=await fetch(API_BASE+"/state",{cache:"no-store"});
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json();
+  if(!d.state){ // 伺服器還沒有資料：把本機（或種子）推上去當第一份
+   lastSyncedJSON="";await pushState();return;
+  }
+  const remoteJSON=JSON.stringify(d.state);
+  if(first||((d.updated_at||0)>serverUpdatedAt&&remoteJSON!==JSON.stringify(cloudState()))){
+   if(dirty||pushing)return; // 本機有未推的變更，先不覆蓋，推完後下一輪再比
+   if(isEditing()){pendingRemote=d;return} // 正在輸入，延後套用不打斷
+   applyRemote(d.state,d.updated_at);
+  }else if(!dirty){setSyncStatus("✅ 已同步")}
+ }catch(e){setSyncStatus("📴 離線（用本機資料，連線後自動同步）")}
+}
+async function initSync(){
+ await pullState(true);
+ setInterval(async()=>{
+  if(pendingRemote&&!isEditing()&&!dirty&&!pushing){const d=pendingRemote;pendingRemote=null;applyRemote(d.state,d.updated_at);return}
+  if(dirty&&!pushing)await pushState();
+  await pullState(false);
+ },15000);
+}
+savePrefs();
 
 const STAGES=[
  ["開場與分組",10,"介紹主題、抽籤分 3–4 隊、公布獎懲規則。",""],
@@ -175,7 +242,7 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("who").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 $("newOwner").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 if(S.who&&PEOPLE.includes(S.who))$("who").value=S.who;
-$("who").onchange=()=>{S.who=$("who").value;save();renderMine();};
+$("who").onchange=()=>{S.who=$("who").value;savePrefs();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderMine();};
 
 function taskRow(t){
  return `<div class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
@@ -253,11 +320,12 @@ function exportJSON(){
 }
 function importJSON(input){
  const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;S=d;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();alert("匯入成功 ✅")}catch(e){alert("檔案格式不對，匯入失敗")}});
  input.value="";
 }
 function renderAll(){renderTasks();renderIdeas();renderVotes()}
 renderAll();
+initSync();
 </script>
 </body>
 </html>
