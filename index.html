@@ -122,16 +122,10 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
 </section>
 
 <section id="tab-flow" class="hidden">
- <div class="card"><h2>🎮 當天流程表（90 分鐘）</h2><div id="stages"></div>
- <small class="note">每一關都可以點「✏️ 編輯規則」直接修改，存檔後全家同步。吸管吹翻杯需先試玩。</small></div>
- <div class="card"><h2>🆘 備用關卡</h2>
-  <div class="row"><div class="t"><b>最強模仿秀</b><div class="sub">零道具、長輩小孩都懂。吸管關太難時替換。</div>
-   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「這一關不用道具，靠演技！抽到題目的人演，其他人猜，猜對的隊得分。」</p><p>🎲 玩法：每隊輪流派一人抽題表演（動物、職業、家人日常），限時 60 秒，隊友猜。</p><p>🏆 計分：猜對得 2 分，30 秒內猜對加 1 分。</p><p>👵 調整：長輩小孩題目出簡單版（貓、刷牙、騎摩托車）。</p></div></details></div></div>
-  <div class="row"><div class="t"><b>鬼話連篇（接龍故事）</b><div class="sub">不用動身體，阿嬤坐著就能玩。長輩不想移動時替換。</div>
-   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「我們一起編一個故事，一人一句，越瞎越好，講不下去的隊扣分！」</p><p>🎲 玩法：主持給第一句，各隊輪流接一句，限時 10 秒內接上。</p><p>🏆 計分：成功接上得 1 分，全場笑出來的主持可加 1 分。</p><p>👵 調整：全程坐著玩，阿嬤可以當開頭或結尾。</p></div></details></div></div>
-  <div class="row"><div class="t"><b>終極二選一</b><div class="sub">家庭專屬梗共鳴最高。道具漏帶時救場壓軸。</div>
-   <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「最後一關，選邊站！我唸題目，選左邊站左邊、選右邊站右邊，跟多數人同邊的得分。」</p><p>🎲 玩法：主持唸二選一題目（例：過年吃火鍋還是烤肉），全員選邊，少數邊淘汰或扣分。</p><p>🏆 計分：活到最後的隊伍成員每人 1 分。</p><p>👵 調整：走不動的舉手選邊就好，不用真的移動。</p></div></details></div></div>
- </div>
+ <div class="card"><h2 id="flowTitle">🎮 當天流程表</h2><div id="stages"></div><button class="btn gold" onclick="addStage('stages')">＋ 新增關卡到流程表</button>
+ <small class="note">每一關都可以編輯、刪除或上下移動，存檔後全家同步；計分板會跟著正式關卡增減。</small></div>
+ <div class="card"><h2>🆘 備用關卡</h2><div id="backupStages"></div><button class="btn gold" onclick="addStage('backupStages')">＋ 新增備用關卡</button>
+ <small class="note">備用關卡也可編輯、刪除、上下移動，或一鍵加入正式流程表。</small></div>
  <div class="card"><h2>👥 分組（當天模式）</h2>
   <p><small class="note">點名字旁的選單換隊；🔒 已分好隊又鎖定的人，隨機分組時不動（想固定阿嬤、子瑩在哪隊，先把他們選進那隊再鎖）。還沒分組就鎖的人，隨機時會被分進隊。觀眾不參加。名字旁身分可改，選「觀眾」就不進分組（阿嬤、子瑩累了可切觀眾）。隊伍名稱隨當天狀況改就好。</small></p>
   <div class="btnRow">
@@ -303,13 +297,19 @@ async function initSync(){
 savePrefs();
 
 const DEFAULT_STAGES=[
- ["開場與分組",10,"介紹主題、依當天隊伍分組、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用下面分組板隨機分隊，想固定阿嬤和子瑩在哪隊先選進去再鎖定；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。"],
- ["關卡 1：棒打偷杯仔（暖場）",15,"一人蒙眼坐著守杯，手持長軟棒；其他人悄悄偷走地上紙杯，被軟棒打到就淘汰，限時內偷到最多杯獲勝。","長輩坐著守杯或慢速偷杯；子瑩懷孕不下場偷杯，可當裁判計杯；軟棒只能輕打手腳、禁止打頭。","🎤 開場白：「第一關棒打偷杯仔！守杯的人蒙著眼睛坐中間，手拿軟棒；其他人偷偷把地上紙杯拿走，被棒子打到就出局，看誰偷最多！」|🎲 玩法：守杯者蒙眼坐椅子中央，紙杯散布在周圍地面；偷杯者輪流或同時悄悄靠近拿杯，守杯者憑聲音揮長軟棒防守，被打到淘汰，限時內結算偷到的杯數，換人守杯輪流玩。|🏆 計分：偷到一杯 1 分，被打到該回合結束；各隊累計偷到的總杯數。|🧺 道具：眼罩、長軟棒（泡棉棒）1 支、紙杯約 20 個、椅子一張。|⚖️ 爭議：軟棒只能輕打手腳、禁止打頭臉；偷杯者不可推擠守杯者，裁判判定打到與否。"],
- ["關卡 2：繩夾乒乓球",15,"兩人拉緊童軍繩夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。（童軍繩待確認阿樵有幾條）","長輩縮短距離 30%，掉落免回起點。","🎤 開場白：「第二關考默契！兩個人拉緊繩子夾住乒乓球，運到終點放進籃子，掉下來要撿起來重夾！」|🎲 玩法：兩人各拉繩子一端夾球移動，限時 2 分鐘運送，球掉落原地撿起繼續。|🏆 計分：進籃一顆 2 分，限時內顆數多者勝。|🧺 道具：童軍繩（待確認阿樵有幾條）、乒乓球 20 顆、籃子／紙箱。|⚖️ 爭議：用手扶球該顆不算。"],
- ["關卡 3：條件心臟病（親子合作版）",12,"數字對時親子合作：先幫另一人裝扮好才能拍牌，指定條件出現才拍，拍對得分拍錯扣分。（裝扮道具待討論）","大字條件提示卡放桌中；長輩拍軟墊保護手指。","🎤 開場白：「第三關親子合作！看到符合條件的牌就拍，一人唸條件、一人拍，拍錯要扣分喔！」|🎲 玩法：數字對時親子合作，先幫另一人裝扮好才能拍牌；輪流翻牌，出現指定條件就拍，親子一人唸一人拍。|🏆 計分：拍對得 1 分，拍錯扣 1 分。|🧺 道具：撲克牌 2 副、A4 條件提示卡、軟墊、裝扮道具（待討論準備哪些）。|⚖️ 爭議：同時拍到以手在下方者為準，主持判定。"],
- ["關卡 4：吸管吹翻杯",13,"只能用吸管吹氣把紙杯吹翻或吹到目標區，接力完成。個人吸管不共用。","用超輕紙杯、縮短距離；待試玩，太難換最強模仿秀。","🎤 開場白：「第四關用肺活量！只能用吸管吹，把紙杯吹翻或吹進目標區，不准用手碰！」|🎲 玩法：接力吹杯到目標區，個人吸管不共用，限時 2 分鐘。|🏆 計分：成功一杯 2 分，全隊完成加 3 分。|🧺 道具：輕量紙杯 50 入、獨立粗吸管 50 支。|⚖️ 爭議：手碰到杯子該杯重來；太難就換備用關卡最強模仿秀。"],
- ["關卡 5：呼拉圈控氣球（壓軸）",15,"呼拉圈控球＋猜柚子性別：球分男／女代表，闖關者自行決定拿哪顆球，計秒數；猜對性別且秒數最少組獨得獎金或獎品。","長輩可手持圈免搖呼拉圈；空間不足改原地 20 秒。","🎤 開場白：「壓軸關加猜柚子性別！球有男生版和女生版，自己選一顆控球過關，選哪顆就是你猜的答案，猜對又最快的組獨得獎金！」|🎲 玩法：隊員接力控球移動並計秒數，氣球離開圈範圍或落地重來該段；每組選的球代表猜測的性別。|🏆 計分：完成全程 5 分，依完成時間排名加分（第一名再加 3 分）；猜對柚子性別且秒數最少組獨得獎金或獎品。|🧺 道具：呼拉圈 2–4 個、男／女代表球（兩色氣球）、打氣筒、秒錶。|⚖️ 爭議：用手抓氣球算失敗重來。"],
- ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。","","🎤 開場白：「比分揭曉！先頒獎、再懲罰，最後全員大合照，一個都不能少！」|🎲 玩法：開大字模式公布總分，依投票方案頒獎與懲罰（子瑩飲食注意，懲罰食物避開孕婦）。|📸 提醒：活動組也要入鏡，找腳架或請家人代拍。"]
+ ["開場與分組",10,"介紹主題、依當天隊伍分組、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用下面分組板隨機分隊，想固定阿嬤和子瑩在哪隊先選進去再鎖定；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。","opening","opening"],
+ ["關卡 1：棒打偷杯仔（暖場）",15,"一人蒙眼坐著守杯，手持長軟棒；其他人悄悄偷走地上紙杯，被軟棒打到就淘汰，限時內偷到最多杯獲勝。","長輩坐著守杯或慢速偷杯；子瑩懷孕不下場偷杯，可當裁判計杯；軟棒只能輕打手腳、禁止打頭。","🎤 開場白：「第一關棒打偷杯仔！守杯的人蒙著眼睛坐中間，手拿軟棒；其他人偷偷把地上紙杯拿走，被棒子打到就出局，看誰偷最多！」|🎲 玩法：守杯者蒙眼坐椅子中央，紙杯散布在周圍地面；偷杯者輪流或同時悄悄靠近拿杯，守杯者憑聲音揮長軟棒防守，被打到淘汰，限時內結算偷到的杯數，換人守杯輪流玩。|🏆 計分：偷到一杯 1 分，被打到該回合結束；各隊累計偷到的總杯數。|🧺 道具：眼罩、長軟棒（泡棉棒）1 支、紙杯約 20 個、椅子一張。|⚖️ 爭議：軟棒只能輕打手腳、禁止打頭臉；偷杯者不可推擠守杯者，裁判判定打到與否。","game1","game"],
+ ["關卡 2：繩夾乒乓球",15,"兩人拉緊童軍繩夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。（童軍繩待確認阿樵有幾條）","長輩縮短距離 30%，掉落免回起點。","🎤 開場白：「第二關考默契！兩個人拉緊繩子夾住乒乓球，運到終點放進籃子，掉下來要撿起來重夾！」|🎲 玩法：兩人各拉繩子一端夾球移動，限時 2 分鐘運送，球掉落原地撿起繼續。|🏆 計分：進籃一顆 2 分，限時內顆數多者勝。|🧺 道具：童軍繩（待確認阿樵有幾條）、乒乓球 20 顆、籃子／紙箱。|⚖️ 爭議：用手扶球該顆不算。","game2","game"],
+ ["關卡 3：條件心臟病（親子合作版）",12,"數字對時親子合作：先幫另一人裝扮好才能拍牌，指定條件出現才拍，拍對得分拍錯扣分。（裝扮道具待討論）","大字條件提示卡放桌中；長輩拍軟墊保護手指。","🎤 開場白：「第三關親子合作！看到符合條件的牌就拍，一人唸條件、一人拍，拍錯要扣分喔！」|🎲 玩法：數字對時親子合作，先幫另一人裝扮好才能拍牌；輪流翻牌，出現指定條件就拍，親子一人唸一人拍。|🏆 計分：拍對得 1 分，拍錯扣 1 分。|🧺 道具：撲克牌 2 副、A4 條件提示卡、軟墊、裝扮道具（待討論準備哪些）。|⚖️ 爭議：同時拍到以手在下方者為準，主持判定。","game3","game"],
+ ["關卡 4：吸管吹翻杯",13,"只能用吸管吹氣把紙杯吹翻或吹到目標區，接力完成。個人吸管不共用。","用超輕紙杯、縮短距離；待試玩，太難換最強模仿秀。","🎤 開場白：「第四關用肺活量！只能用吸管吹，把紙杯吹翻或吹進目標區，不准用手碰！」|🎲 玩法：接力吹杯到目標區，個人吸管不共用，限時 2 分鐘。|🏆 計分：成功一杯 2 分，全隊完成加 3 分。|🧺 道具：輕量紙杯 50 入、獨立粗吸管 50 支。|⚖️ 爭議：手碰到杯子該杯重來；太難就換備用關卡最強模仿秀。","game4","game"],
+ ["關卡 5：呼拉圈控氣球（壓軸）",15,"呼拉圈控球＋猜柚子性別：球分男／女代表，闖關者自行決定拿哪顆球，計秒數；猜對性別且秒數最少組獨得獎金或獎品。","長輩可手持圈免搖呼拉圈；空間不足改原地 20 秒。","🎤 開場白：「壓軸關加猜柚子性別！球有男生版和女生版，自己選一顆控球過關，選哪顆就是你猜的答案，猜對又最快的組獨得獎金！」|🎲 玩法：隊員接力控球移動並計秒數，氣球離開圈範圍或落地重來該段；每組選的球代表猜測的性別。|🏆 計分：完成全程 5 分，依完成時間排名加分（第一名再加 3 分）；猜對柚子性別且秒數最少組獨得獎金或獎品。|🧺 道具：呼拉圈 2–4 個、男／女代表球（兩色氣球）、打氣筒、秒錶。|⚖️ 爭議：用手抓氣球算失敗重來。","game5","game"],
+ ["頒獎、懲罰與大合照",10,"統計總分、頒獎、搞笑懲罰、全員大合照（活動組也要入鏡！）。","","🎤 開場白：「比分揭曉！先頒獎、再懲罰，最後全員大合照，一個都不能少！」|🎲 玩法：開大字模式公布總分，依投票方案頒獎與懲罰（子瑩飲食注意，懲罰食物避開孕婦）。|📸 提醒：活動組也要入鏡，找腳架或請家人代拍。","award","award"]
+];
+
+const DEFAULT_BACKUP_STAGES=[
+ ["最強模仿秀",10,"零道具、長輩小孩都懂。吸管關太難時替換。","長輩小孩題目出簡單版（貓、刷牙、騎摩托車）。","🎤 開場白：「這一關不用道具，靠演技！抽到題目的人演，其他人猜，猜對的隊得分。」|🎲 玩法：每隊輪流派一人抽題表演（動物、職業、家人日常），限時 60 秒，隊友猜。|🏆 計分：猜對得 2 分，30 秒內猜對加 1 分。","backup1","game"],
+ ["鬼話連篇（接龍故事）",10,"不用動身體，阿嬤坐著就能玩。長輩不想移動時替換。","全程坐著玩，阿嬤可以當開頭或結尾。","🎤 開場白：「我們一起編一個故事，一人一句，越瞎越好，講不下去的隊扣分！」|🎲 玩法：主持給第一句，各隊輪流接一句，限時 10 秒內接上。|🏆 計分：成功接上得 1 分，全場笑出來的主持可加 1 分。","backup2","game"],
+ ["終極二選一",10,"家庭專屬梗共鳴最高。道具漏帶時救場壓軸。","走不動的舉手選邊就好，不用真的移動。","🎤 開場白：「最後一關，選邊站！我唸題目，選左邊站左邊、選右邊站右邊，跟多數人同邊的得分。」|🎲 玩法：主持唸二選一題目（例：過年吃火鍋還是烤肉），全員選邊，少數邊淘汰或扣分。|🏆 計分：活到最後的隊伍成員每人 1 分。","backup3","game"]
 ];
 const HISTORY=[["2021","軍營新訓主題"],["2021 中秋","中秋聯歡晚會"],["2022 母親節","九天玄女線上版"],["2023 母親節","韓國宮廷風"],["2023 中秋","日本祭典"],["2024 母親節","海底撈主題"],["2024 父親節","賭神港風派對"],["2024 中秋","取消（長輩時間不確定）"],["2025 母親節","天冷好聲音"],["2025 父親節","台味魷魚遊戲"],["2025 中秋","日式居酒屋"],["2026 母親節","世界盃足球主題"],["2026 父親節","金特務：老爸本色"],["2026 中秋","沙灘 BBQ × 月光尋寶（近 30 人）"]];
 const MINES=["子瑩懷孕中：食物全熟、不生食不半熟蛋、避開酒精與高汞大型魚、含糖飲料與濃茶咖啡少碰；海鮮可吃但須全熟，獎懲食物與訂餐一起檢查","松英吃素，蔥、蒜都不行，訂餐要另外安排","阿嬤走不了太多路，減少移動與久站","爸爸常已讀不回：給 A/B 選擇題，註明沒回就選 A","客廳空間小，不適合大型動態遊戲","接電視自備 HDMI 線／Type-C 轉接頭","開會時段 19–20 點或 21–22 點（雨柔晚、Hitomi 早睡）","徐宇治輪班，大型企劃綁他要最早確認班表","長輩偏好能喝酒不用開車、不喜歡煮太累或太晚結束"];
@@ -367,41 +367,123 @@ function addTask(){
 }
 
 // 流程與歷年與地雷
-let editingStage=-1;
-function ensureStages(){
- if(!Array.isArray(S.stages)||S.stages.length!==DEFAULT_STAGES.length||S.stages.some(x=>!Array.isArray(x)||x.length<5)){
-  S.stages=JSON.parse(JSON.stringify(DEFAULT_STAGES));return true;
- }
- return false;
+let editingStage="";
+function normalizeStageList(list,defaults){
+ let changed=false;
+ if(!Array.isArray(list)){return [JSON.parse(JSON.stringify(defaults)),true]}
+ list.forEach((x,i)=>{
+  if(!Array.isArray(x)){list[i]=JSON.parse(JSON.stringify(defaults[Math.min(i,defaults.length-1)]));changed=true;return}
+  while(x.length<5){x.push("");changed=true}
+  if(!x[5]){x[5]=(defaults[i]&&defaults[i][5])||nid();changed=true}
+  if(!x[6]){x[6]=(defaults[i]&&defaults[i][6])||"game";changed=true}
+ });
+ return [list,changed];
 }
-function stageEditForm(s,i){
+function ensureStages(){
+ let changed=false;
+ [S.stages,changed]=normalizeStageList(S.stages,DEFAULT_STAGES);
+ let backupChanged=false;
+ [S.backupStages,backupChanged]=normalizeStageList(S.backupStages,DEFAULT_BACKUP_STAGES);
+ changed=changed||backupChanged;
+ // 舊版計分以 0–4 為鍵，遷移到固定關卡 id，增刪／移動時分數不錯位
+ if(S.game&&S.game.scores){
+  DEFAULT_STAGES.filter(x=>x[6]==="game").forEach((stage,i)=>{
+   if(S.game.scores[i]&&!S.game.scores[stage[5]]){S.game.scores[stage[5]]=S.game.scores[i];delete S.game.scores[i];changed=true}
+  });
+  if(Array.isArray(S.game.history))S.game.history.forEach(h=>{
+   if(typeof h.stage==="number"){const stage=DEFAULT_STAGES.filter(x=>x[6]==="game")[h.stage];if(stage){h.stage=stage[5];changed=true}}
+  });
+ }
+ return changed;
+}
+function stageList(name){ensureStages();return name==="backupStages"?S.backupStages:S.stages}
+function stageDefaults(name){return name==="backupStages"?DEFAULT_BACKUP_STAGES:DEFAULT_STAGES}
+function stageEditForm(s,listName,i){
+ const prefix=listName+i;
  return `<div class="stageEdit">
- <label>關卡名稱<input type="text" id="stageTitle${i}" value="${esc(s[0])}"></label>
- <label>時間（分鐘）<input type="number" id="stageMinutes${i}" min="1" max="180" value="${esc(s[1])}"></label>
- <label>主要規則<textarea id="stageRule${i}">${esc(s[2])}</textarea></label>
- <label>長輩／小孩調整<textarea id="stageElder${i}">${esc(s[3])}</textarea></label>
- <label>開場白與細節（一段一行）<textarea id="stageDetails${i}" style="min-height:150px">${esc(String(s[4]||"").split("|").join("\n"))}</textarea></label>
- <div class="btnRow"><button class="btn" onclick="saveStage(${i})">儲存規則</button><button class="btn ghost" onclick="cancelStageEdit()">取消</button></div>
- <button class="btn ghost" onclick="resetStage(${i})">這一關恢復預設</button>
+ <label>關卡名稱<input type="text" id="${prefix}Title" value="${esc(s[0])}"></label>
+ <label>時間（分鐘）<input type="number" id="${prefix}Minutes" min="1" max="180" value="${esc(s[1])}"></label>
+ <label>主要規則<textarea id="${prefix}Rule">${esc(s[2])}</textarea></label>
+ <label>長輩／小孩調整<textarea id="${prefix}Elder">${esc(s[3])}</textarea></label>
+ <label>開場白與細節（一段一行）<textarea id="${prefix}Details" style="min-height:150px">${esc(String(s[4]||"").split("|").join("\n"))}</textarea></label>
+ <div class="btnRow"><button class="btn" onclick="saveStage('${listName}',${i})">儲存規則</button><button class="btn ghost" onclick="cancelStageEdit()">取消</button></div>
+ ${stageDefaults(listName).some(x=>x[5]===s[5])?`<button class="btn ghost" onclick="resetStage('${listName}',${i})">這一關恢復預設</button>`:""}
  </div>`;
+}
+function renderStageList(listName,containerId){
+ const list=stageList(listName);
+ $(containerId).innerHTML=list.length?list.map((s,i)=>{
+  const key=listName+":"+i;
+  return `<div class="stage"><div class="stageHead"><b>${esc(s[0])}</b><span class="min">${esc(s[1])} 分鐘</span>
+  ${editingStage===key?"":`<button class="smallBtn" onclick="startStageEdit('${listName}',${i})">✏️ 編輯規則</button>
+  <button class="smallBtn" onclick="moveStage('${listName}',${i},-1)" ${i===0?"disabled":""} aria-label="上移">↑</button>
+  <button class="smallBtn" onclick="moveStage('${listName}',${i},1)" ${i===list.length-1?"disabled":""} aria-label="下移">↓</button>
+  ${listName==="backupStages"?`<button class="smallBtn" onclick="addBackupToFlow(${i})">加入流程表</button>`:""}
+  <button class="smallBtn" onclick="deleteStage('${listName}',${i})">刪除</button>`}</div>
+  <p>${esc(s[2])}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${esc(s[3])}</p>`:""}
+  ${s[4]?`<details><summary>開場白與細節</summary><div class="det">${String(s[4]).split("|").map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}
+  ${editingStage===key?stageEditForm(s,listName,i):""}</div>`;
+ }).join(""):"<small class='note'>目前沒有關卡，點下方按鈕新增。</small>";
 }
 function renderStages(){
  ensureStages();
- $("stages").innerHTML=S.stages.map((s,i)=>`<div class="stage"><div class="stageHead"><b>${esc(s[0])}</b><span class="min">${esc(s[1])} 分鐘</span>${editingStage===i?"":`<button class="smallBtn" onclick="startStageEdit(${i})">✏️ 編輯規則</button>`}</div><p>${esc(s[2])}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${esc(s[3])}</p>`:""}${s[4]?`<details><summary>開場白與細節</summary><div class="det">${String(s[4]).split("|").map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}${editingStage===i?stageEditForm(s,i):""}</div>`).join("");
+ const total=S.stages.reduce((sum,s)=>sum+(parseInt(s[1],10)||0),0);
+ $("flowTitle").textContent=`🎮 當天流程表（${total} 分鐘）`;
+ renderStageList("stages","stages");
+ renderStageList("backupStages","backupStages");
 }
-function startStageEdit(i){editingStage=i;renderStages();const el=$("stageTitle"+i);if(el){el.focus();el.scrollIntoView({block:"center"})}}
-function cancelStageEdit(){editingStage=-1;renderStages()}
-function saveStage(i){
+function insertIntoFlow(stage){
  ensureStages();
- const title=$("stageTitle"+i).value.trim();
- const minutes=Math.max(1,Math.min(180,parseInt($("stageMinutes"+i).value,10)||DEFAULT_STAGES[i][1]));
- if(!title){toast("關卡名稱不能空白");return}
- S.stages[i]=[title,minutes,$("stageRule"+i).value.trim(),$("stageElder"+i).value.trim(),$("stageDetails"+i).value.split(/\n+/).map(x=>x.trim()).filter(Boolean).join("|")];
- editingStage=-1;save();renderStages();toast("規則已儲存並同步 ✅");
+ const copy=JSON.parse(JSON.stringify(stage));copy[5]=nid();copy[6]="game";
+ const awardIndex=S.stages.findIndex(x=>x[6]==="award");
+ if(awardIndex>=0)S.stages.splice(awardIndex,0,copy);else S.stages.push(copy);
+ return copy;
 }
-function resetStage(i){
+function addStage(listName){
+ const list=stageList(listName);
+ const stage=["新關卡",10,"請點編輯規則填寫玩法。","","🎤 開場白：|🎲 玩法：|🏆 計分：|🧺 道具：",nid(),"game"];
+ if(listName==="stages"){
+  const awardIndex=list.findIndex(x=>x[6]==="award");
+  if(awardIndex>=0)list.splice(awardIndex,0,stage);else list.push(stage);
+  editingStage="stages:"+list.indexOf(stage);
+ }else{
+  list.push(stage);editingStage="backupStages:"+(list.length-1);
+ }
+ save();renderStages();renderScores();
+ const el=$(listName+(listName==="stages"?list.indexOf(stage):list.length-1)+"Title");
+ if(el){el.focus();el.select();el.scrollIntoView({block:"center"})}
+}
+function addBackupToFlow(i){
+ const stage=stageList("backupStages")[i];if(!stage)return;
+ if(S.stages.some(x=>x[0]===stage[0])){toast("流程表已經有「"+stage[0]+"」了");return}
+ insertIntoFlow(stage);save();renderStages();renderScores();toast("已加入流程表 ✅");
+}
+function deleteStage(listName,i){
+ const list=stageList(listName),stage=list[i];if(!stage)return;
+ askConfirm("刪除「"+stage[0]+"」？"+(listName==="stages"&&stage[6]==="game"?"計分板也會移除這一關。":""),()=>{
+  list.splice(i,1);editingStage="";save();renderStages();renderScores();toast("已刪除關卡");
+ });
+}
+function moveStage(listName,i,delta){
+ const list=stageList(listName),j=i+delta;
+ if(j<0||j>=list.length)return;
+ [list[i],list[j]]=[list[j],list[i]];editingStage="";save();renderStages();renderScores();
+}
+function startStageEdit(listName,i){editingStage=listName+":"+i;renderStages();const el=$(listName+i+"Title");if(el){el.focus();el.scrollIntoView({block:"center"})}}
+function cancelStageEdit(){editingStage="";renderStages()}
+function saveStage(listName,i){
+ const list=stageList(listName),old=list[i];if(!old)return;
+ const prefix=listName+i,title=$(prefix+"Title").value.trim();
+ const minutes=Math.max(1,Math.min(180,parseInt($(prefix+"Minutes").value,10)||10));
+ if(!title){toast("關卡名稱不能空白");return}
+ list[i]=[title,minutes,$(prefix+"Rule").value.trim(),$(prefix+"Elder").value.trim(),$(prefix+"Details").value.split(/\n+/).map(x=>x.trim()).filter(Boolean).join("|"),old[5]||nid(),old[6]||"game"];
+ editingStage="";save();renderStages();renderScores();toast("規則已儲存並同步 ✅");
+}
+function resetStage(listName,i){
+ const list=stageList(listName),stage=list[i];
+ const def=stageDefaults(listName).find(x=>x[5]===stage[5]);if(!def)return;
  askConfirm("把這一關恢復成預設規則？家人改過的內容會被覆蓋。",()=>{
-  ensureStages();S.stages[i]=JSON.parse(JSON.stringify(DEFAULT_STAGES[i]));editingStage=-1;save();renderStages();toast("已恢復預設規則");
+  list[i]=JSON.parse(JSON.stringify(def));editingStage="";save();renderStages();renderScores();toast("已恢復預設規則");
  });
 }
 $("hist").innerHTML=HISTORY.map(h=>`<div class="row"><div class="t"><b>${h[0]}</b>　${h[1]}</div></div>`).join("");
@@ -415,7 +497,16 @@ function renderIdeas(){
  const list=S.ideas.filter(i=>filter==="all"||(filter==="played")===i.played);
  $("idealist").innerHTML=list.map(i=>`<div class="row"><div class="t">${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)}
  <span class="tag ${i.played?"played":""}">${i.played?"玩過":"未玩"}</span>${i.tag?`<span class="tag">${esc(i.tag)}</span>`:""}</div>
- <button class="del" onclick="delIdea('${i.id}')" aria-label="刪除">✕</button></div>`).join("")||"<small class='note'>沒有符合的點子</small>";
+ <button class="smallBtn" onclick="addIdeaToFlow('${i.id}')">加入流程表</button><button class="del" onclick="delIdea('${i.id}')" aria-label="刪除">✕</button></div>`).join("")||"<small class='note'>沒有符合的點子</small>";
+}
+function addIdeaToFlow(id){
+ const idea=S.ideas.find(x=>x.id===id);if(!idea)return;
+ ensureStages();
+ if(S.stages.some(x=>x[0]===idea.name)){toast("流程表已經有「"+idea.name+"」了");return}
+ const details=["🎤 開場白：","🎲 玩法：","🏆 計分：","🧺 道具："];
+ if(idea.link)details.push("🔗 參考連結："+idea.link);
+ insertIntoFlow([idea.name,10,"由點子庫加入，請點編輯規則補齊玩法。","",details.join("|"),nid(),"game"]);
+ save();renderStages();renderScores();toast("已把「"+idea.name+"」加入流程表 ✅");
 }
 function delIdea(id){const i=S.ideas.find(x=>x.id===id);askConfirm("刪除點子「"+(i?i.name:"")+"」？",()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderIdeas()})}
 function quickIdea(){
@@ -459,10 +550,10 @@ function importJSON(input){
 }
 
 // 分組＋計分板（當天模式）
-let openTeams=new Set(),unassignedOpen=false,openStages=new Set([0]),editingTeam=null;
+let openTeams=new Set(),unassignedOpen=false,openStages=new Set(["game1"]),editingTeam=null;
 function toggleTeamOpen(id,open){open?openTeams.add(id):openTeams.delete(id)}
-function toggleStageOpen(i,open){open?openStages.add(i):openStages.delete(i)}
-const GAME_STAGES=["關卡 1 棒打偷杯仔","關卡 2 繩夾乒乓球","關卡 3 條件心臟病","關卡 4 吸管吹翻杯","關卡 5 呼拉圈控氣球"];
+function toggleStageOpen(id,open){open?openStages.add(id):openStages.delete(id)}
+function gameStages(){ensureStages();return S.stages.filter(s=>s[6]==="game")}
 function teamName(id){const t=S.game.teams.find(x=>x.id===id);return t?t.name:"未分組"}
 function playerRow(pl){
  const opts=[["","未分組"],...S.game.teams.map(t=>[t.id,t.name])];
@@ -550,13 +641,13 @@ function resetGrouping(){
  });
 }
 function scoreVal(stage,team){return (S.game.scores[stage]&&S.game.scores[stage][team])||0}
-function teamTotal(team){return GAME_STAGES.reduce((sum,_,i)=>sum+scoreVal(i,team),0)}
+function teamTotal(team){return gameStages().reduce((sum,s)=>sum+scoreVal(s[5],team),0)}
 function rankingList(){return [...S.game.teams].map(t=>({name:t.name,total:teamTotal(t.id)})).sort((a,b)=>b.total-a.total)}
 function renderScores(){
  const rank=rankingList();
  const medals=["🥇","🥈","🥉"];
  $("ranking").innerHTML=rank.map((r,i)=>`<div class="rankRow"><div class="rk">${medals[i]||(i+1)+"."}</div><div class="rn">${esc(r.name)}</div><div class="rp">${r.total}</div></div>`).join("");
- $("scores").innerHTML=GAME_STAGES.map((name,i)=>`<div class="scoreStage"><details ${openStages.has(i)?"open":""} ontoggle="toggleStageOpen(${i},this.open)"><summary>${name}（${S.game.teams.map(t=>esc(t.name)+" "+scoreVal(i,t.id)).join("・")}）</summary>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(i,t.id)}</div><button class="pmBtn" onclick="changeScore(${i},'${t.id}',1)" aria-label="加一分">＋</button><button class="smallBtn" onclick="changeScore(${i},'${t.id}',2)">+2</button><button class="smallBtn" onclick="changeScore(${i},'${t.id}',5)">+5</button></div>`).join("")}</details></div>`).join("");
+ $("scores").innerHTML=gameStages().map(s=>`<div class="scoreStage"><details ${openStages.has(s[5])?"open":""} ontoggle="toggleStageOpen('${s[5]}',this.open)"><summary>${esc(s[0])}（${S.game.teams.map(t=>esc(t.name)+" "+scoreVal(s[5],t.id)).join("・")}）</summary>${S.game.teams.map(t=>`<div class="scoreLine"><div class="sn">${esc(t.name)}</div><button class="pmBtn" onclick="changeScore('${s[5]}','${t.id}',-1)" aria-label="減一分">−</button><div class="scoreVal">${scoreVal(s[5],t.id)}</div><button class="pmBtn" onclick="changeScore('${s[5]}','${t.id}',1)" aria-label="加一分">＋</button><button class="smallBtn" onclick="changeScore('${s[5]}','${t.id}',2)">+2</button><button class="smallBtn" onclick="changeScore('${s[5]}','${t.id}',5)">+5</button></div>`).join("")}</details></div>`).join("")||"<small class='note'>流程表目前沒有正式關卡</small>";
 }
 function changeScore(stage,team,delta){
  if(!S.game.scores[stage])S.game.scores[stage]={};
