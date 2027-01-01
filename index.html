@@ -19,7 +19,7 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
 .count .date{font-size:18px;font-weight:700}
 .pill{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 12px;margin:3px;font-size:14px;font-weight:600}
 .pill.hot{background:#fee2e2;color:var(--red2)}
-select,input[type=text],input[type=url]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;margin:6px 0;background:#fff}
+select,input[type=text],input[type=url],input[type=number],textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;margin:6px 0;background:#fff}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin:8px 0}
 .btn.gold{background:var(--gold)}.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f4}
@@ -37,6 +37,7 @@ select.ownerSel{width:auto;max-width:118px;padding:3px 22px 3px 8px;margin:0 0 0
 .stage{border-left:4px solid var(--gold);padding:8px 0 8px 12px;margin-bottom:12px}
 .stage b{font-size:18px}.stage .min{color:var(--gold);font-weight:800}
 .stage p{margin:4px 0;font-size:15px}.stage .elder{color:#57534e;background:#fafaf9;border-radius:8px;padding:6px 10px}
+.stageHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.stageHead b{flex:1;min-width:180px}.stageEdit{background:#fffdf9;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.stageEdit label{display:block;font-size:14px;font-weight:800;color:var(--red2);margin-top:8px}.stageEdit textarea{min-height:76px;resize:vertical;line-height:1.5}.stageEdit .btnRow .btn{min-width:110px}
 .vote{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left;font-size:16px}
 .vote.sel{border-color:var(--red);background:#fef2f2}
 .vote .bar{height:10px;background:#f5f5f4;border-radius:5px;margin-top:8px;overflow:hidden}
@@ -122,7 +123,7 @@ details.fold{margin-top:6px}details.fold summary{font-size:15px}
 
 <section id="tab-flow" class="hidden">
  <div class="card"><h2>🎮 當天流程表（90 分鐘）</h2><div id="stages"></div>
- <small class="note">五關規則為草案，待與原影片核對。吸管吹翻杯需先試玩。</small></div>
+ <small class="note">每一關都可以點「✏️ 編輯規則」直接修改，存檔後全家同步。吸管吹翻杯需先試玩。</small></div>
  <div class="card"><h2>🆘 備用關卡</h2>
   <div class="row"><div class="t"><b>最強模仿秀</b><div class="sub">零道具、長輩小孩都懂。吸管關太難時替換。</div>
    <details><summary>開場白與細節</summary><div class="det"><p>🎤 開場白：「這一關不用道具，靠演技！抽到題目的人演，其他人猜，猜對的隊得分。」</p><p>🎲 玩法：每隊輪流派一人抽題表演（動物、職業、家人日常），限時 60 秒，隊友猜。</p><p>🏆 計分：猜對得 2 分，30 秒內猜對加 1 分。</p><p>👵 調整：長輩小孩題目出簡單版（貓、刷牙、騎摩托車）。</p></div></details></div></div>
@@ -301,7 +302,7 @@ async function initSync(){
 }
 savePrefs();
 
-const STAGES=[
+const DEFAULT_STAGES=[
  ["開場與分組",10,"介紹主題、依當天隊伍分組、公布獎懲規則。","","🎤 開場白：「新年快樂！今天五關闖關，贏的隊有獎、輸的隊有懲罰，先分組！」|🎲 玩法：用下面分組板隨機分隊，想固定阿嬤和子瑩在哪隊先選進去再鎖定；公布獎懲方案投票結果。|🏆 計分：五關累計總分，計分板即時排行。|⚖️ 爭議：主持說了算，不服來年再戰。"],
  ["關卡 1：棒打偷杯仔（暖場）",15,"一人蒙眼坐著守杯，手持長軟棒；其他人悄悄偷走地上紙杯，被軟棒打到就淘汰，限時內偷到最多杯獲勝。","長輩坐著守杯或慢速偷杯；子瑩懷孕不下場偷杯，可當裁判計杯；軟棒只能輕打手腳、禁止打頭。","🎤 開場白：「第一關棒打偷杯仔！守杯的人蒙著眼睛坐中間，手拿軟棒；其他人偷偷把地上紙杯拿走，被棒子打到就出局，看誰偷最多！」|🎲 玩法：守杯者蒙眼坐椅子中央，紙杯散布在周圍地面；偷杯者輪流或同時悄悄靠近拿杯，守杯者憑聲音揮長軟棒防守，被打到淘汰，限時內結算偷到的杯數，換人守杯輪流玩。|🏆 計分：偷到一杯 1 分，被打到該回合結束；各隊累計偷到的總杯數。|🧺 道具：眼罩、長軟棒（泡棉棒）1 支、紙杯約 20 個、椅子一張。|⚖️ 爭議：軟棒只能輕打手腳、禁止打頭臉；偷杯者不可推擠守杯者，裁判判定打到與否。"],
  ["關卡 2：繩夾乒乓球",15,"兩人拉緊童軍繩夾住乒乓球運到終點投入籃中，限時內顆數最多獲勝。（童軍繩待確認阿樵有幾條）","長輩縮短距離 30%，掉落免回起點。","🎤 開場白：「第二關考默契！兩個人拉緊繩子夾住乒乓球，運到終點放進籃子，掉下來要撿起來重夾！」|🎲 玩法：兩人各拉繩子一端夾球移動，限時 2 分鐘運送，球掉落原地撿起繼續。|🏆 計分：進籃一顆 2 分，限時內顆數多者勝。|🧺 道具：童軍繩（待確認阿樵有幾條）、乒乓球 20 顆、籃子／紙箱。|⚖️ 爭議：用手扶球該顆不算。"],
@@ -366,7 +367,43 @@ function addTask(){
 }
 
 // 流程與歷年與地雷
-$("stages").innerHTML=STAGES.map(s=>`<div class="stage"><b>${s[0]}</b> <span class="min">${s[1]} 分鐘</span><p>${s[2]}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${s[3]}</p>`:""}${s[4]?`<details><summary>開場白與細節</summary><div class="det">${s[4].split("|").map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}</div>`).join("");
+let editingStage=-1;
+function ensureStages(){
+ if(!Array.isArray(S.stages)||S.stages.length!==DEFAULT_STAGES.length||S.stages.some(x=>!Array.isArray(x)||x.length<5)){
+  S.stages=JSON.parse(JSON.stringify(DEFAULT_STAGES));return true;
+ }
+ return false;
+}
+function stageEditForm(s,i){
+ return `<div class="stageEdit">
+ <label>關卡名稱<input type="text" id="stageTitle${i}" value="${esc(s[0])}"></label>
+ <label>時間（分鐘）<input type="number" id="stageMinutes${i}" min="1" max="180" value="${esc(s[1])}"></label>
+ <label>主要規則<textarea id="stageRule${i}">${esc(s[2])}</textarea></label>
+ <label>長輩／小孩調整<textarea id="stageElder${i}">${esc(s[3])}</textarea></label>
+ <label>開場白與細節（一段一行）<textarea id="stageDetails${i}" style="min-height:150px">${esc(String(s[4]||"").split("|").join("\n"))}</textarea></label>
+ <div class="btnRow"><button class="btn" onclick="saveStage(${i})">儲存規則</button><button class="btn ghost" onclick="cancelStageEdit()">取消</button></div>
+ <button class="btn ghost" onclick="resetStage(${i})">這一關恢復預設</button>
+ </div>`;
+}
+function renderStages(){
+ ensureStages();
+ $("stages").innerHTML=S.stages.map((s,i)=>`<div class="stage"><div class="stageHead"><b>${esc(s[0])}</b><span class="min">${esc(s[1])} 分鐘</span>${editingStage===i?"":`<button class="smallBtn" onclick="startStageEdit(${i})">✏️ 編輯規則</button>`}</div><p>${esc(s[2])}</p>${s[3]?`<p class="elder">👵 長輩／小孩調整：${esc(s[3])}</p>`:""}${s[4]?`<details><summary>開場白與細節</summary><div class="det">${String(s[4]).split("|").map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`:""}${editingStage===i?stageEditForm(s,i):""}</div>`).join("");
+}
+function startStageEdit(i){editingStage=i;renderStages();const el=$("stageTitle"+i);if(el){el.focus();el.scrollIntoView({block:"center"})}}
+function cancelStageEdit(){editingStage=-1;renderStages()}
+function saveStage(i){
+ ensureStages();
+ const title=$("stageTitle"+i).value.trim();
+ const minutes=Math.max(1,Math.min(180,parseInt($("stageMinutes"+i).value,10)||DEFAULT_STAGES[i][1]));
+ if(!title){toast("關卡名稱不能空白");return}
+ S.stages[i]=[title,minutes,$("stageRule"+i).value.trim(),$("stageElder"+i).value.trim(),$("stageDetails"+i).value.split(/\n+/).map(x=>x.trim()).filter(Boolean).join("|")];
+ editingStage=-1;save();renderStages();toast("規則已儲存並同步 ✅");
+}
+function resetStage(i){
+ askConfirm("把這一關恢復成預設規則？家人改過的內容會被覆蓋。",()=>{
+  ensureStages();S.stages[i]=JSON.parse(JSON.stringify(DEFAULT_STAGES[i]));editingStage=-1;save();renderStages();toast("已恢復預設規則");
+ });
+}
 $("hist").innerHTML=HISTORY.map(h=>`<div class="row"><div class="t"><b>${h[0]}</b>　${h[1]}</div></div>`).join("");
 $("mines").innerHTML=MINES.map(m=>`<div class="row"><div class="t">• ${m}</div></div>`).join("");
 
@@ -417,7 +454,7 @@ function exportJSON(){
 }
 function importJSON(input){
  const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensureGame();if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();toast("匯入成功 ✅")}catch(e){toast("檔案格式不對，匯入失敗")}});
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.tasks||!d.ideas)throw 0;const who=S.who,myVote=S.myVote;S=d;S.who=who;S.myVote=myVote;ensureGame();ensureStages();if($("who")&&PEOPLE.includes(who))$("who").value=who;save();renderAll();toast("匯入成功 ✅")}catch(e){toast("檔案格式不對，匯入失敗")}});
  input.value="";
 }
 
@@ -549,7 +586,7 @@ function openBigScore(){
 }
 function closeBigScore(){$("bigScore").classList.add("hidden")}
 
-function renderAll(){ensureGame();renderGame();renderTasks();renderIdeas();renderVotes()}
+function renderAll(){ensureGame();renderStages();renderGame();renderTasks();renderIdeas();renderVotes()}
 renderAll();
 initSync();
 </script>
